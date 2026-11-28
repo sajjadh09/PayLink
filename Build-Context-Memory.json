@@ -852,6 +852,169 @@
         "Wait for Prompt 4 gate confirmation before starting Prompt 5"
       ],
       "notes": "The IDL was not edited. No Prisma, Supabase or database dependencies/files/env vars were found or used. Historical Build-Context-Memory entries retain earlier database-plan notes."
+    },
+    {
+      "session_id": "session_008",
+      "timestamp": "2026-11-28T15:01:05Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Phase C: Foundation (Prompt 5)",
+      "progress": {
+        "completed": [
+          "Added Devnet ConnectionProvider and WalletProvider with Phantom and Solflare adapters and friendly wallet error toasts",
+          "Replaced the header placeholder with wallet selection, connect/disconnect, address chip, SOL/USDC balances, refresh control and a Devnet verification reminder",
+          "Added useBalances with retrying confirmed RPC reads, stale-request protection and exact USDC base-unit parsing",
+          "Added FundsNotice and /help/devnet with official Solana and Circle faucet links",
+          "npm test (10 tests), npm run typecheck and npm run build passed",
+          "Browser validation confirmed /help/devnet, wallet selection, friendly missing-wallet feedback and no hydration errors after fixing the adapter-list mismatch"
+        ],
+        "in_progress": [
+          "Developer manually verifies a real Phantom or Solflare connection and resulting balances"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Prompt 5 is implemented and automated/build/browser checks pass. Real wallet connection remains for manual verification.",
+      "changes_made": [
+        "Added wallet providers and a custom accessible wallet picker for Phantom and Solflare",
+        "Added the useBalances hook and strict USDC parsed-account validation",
+        "Added friendly mappings for common wallet readiness, connection, signing and rejection errors",
+        "Added FundsNotice and the Devnet SOL/USDC help page",
+        "Updated the root layout, header, chain tests, development plan and build context"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/components/wallet/WalletProviders.tsx",
+          "purpose": "Configures wallet-adapter providers for the validated Devnet RPC and shows mapped wallet errors"
+        },
+        {
+          "file": "src/components/wallet/WalletButton.tsx",
+          "purpose": "Wallet selection, connection state, address, balances, refresh and Devnet reminder in the header"
+        },
+        {
+          "file": "src/hooks/useBalances.ts",
+          "purpose": "Loads and refreshes the connected wallet's SOL and USDC balances"
+        },
+        {
+          "file": "src/lib/chain/balances.ts",
+          "purpose": "Validates parsed USDC account data and returns exact base units"
+        },
+        {
+          "file": "src/components/ui/FundsNotice.tsx",
+          "purpose": "Explains missing SOL and/or USDC and links to the funding guide"
+        },
+        {
+          "file": "src/app/help/devnet/page.tsx",
+          "purpose": "Explains Devnet funds and links to official Solana and Circle faucets"
+        },
+        {
+          "file": "src/lib/chain/chain.test.ts",
+          "purpose": "Tests exact USDC balance parsing and friendly wallet error mapping"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Show a Devnet confirmation reminder instead of claiming to detect a wrong wallet network",
+          "reason": "The supported Phantom wallet-adapter API does not expose the selected network"
+        },
+        {
+          "decision": "Render wallet choices only while the picker is open",
+          "reason": "Wallet extension detection differs between server rendering and the browser and otherwise caused a hydration mismatch"
+        },
+        {
+          "decision": "Keep USDC balances as exact decimal strings after BigInt base-unit aggregation",
+          "reason": "Avoid floating-point precision loss in token balance display"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "A real Phantom or Solflare extension connection and on-wallet balance refresh were not available in the browser test",
+          "severity": "medium",
+          "status": "needs manual verification"
+        },
+        {
+          "issue": "The adapter cannot detect Phantom's selected network; the connected header displays a reminder to confirm Devnet",
+          "severity": "medium",
+          "status": "documented limitation"
+        },
+        {
+          "issue": "Running next dev generated an untracked root AGENTS.md file; it was left intact",
+          "severity": "low",
+          "status": "generated local change"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "The initial wallet picker produced a hydration mismatch because browser-detected adapters differed from the server-rendered adapter list",
+          "fix": "Render the detected adapter list only after the user opens the picker; reloaded the page and confirmed no browser errors"
+        }
+      ],
+      "next_steps": [
+        "Developer runs the Prompt 5 checklist with an installed Phantom or Solflare wallet on Devnet",
+        "Wait for Prompt 5 gate confirmation before starting Prompt 6"
+      ],
+      "notes": "The legacy IDL and pinned Anchor/web3.js versions were not changed. No database or private-key material was used. Current browser checks exercised the missing-wallet path, not an actual transaction."
+    },
+    {
+      "session_id": "session_009",
+      "timestamp": "2026-11-28T15:56:58Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Phase C: Foundation (Prompt 5 hydration fix)",
+      "progress": {
+        "completed": [
+          "Added a mounted gate to WalletButton so server and first-client markup both show the neutral Connect wallet button",
+          "Deferred all wallet-aware UI and useBalances hook mounting until after hydration",
+          "Reviewed Header, FundsNotice and wallet-state usages; no additional wallet-dependent render branches required changes",
+          "npm test (10 tests), npm run typecheck and npm run build passed",
+          "Browser reloads with the JSON-serialized walletName preference for Phantom produced no hydration errors in dev or production"
+        ],
+        "in_progress": [
+          "Real Phantom extension connection remains unverified because no usable Phantom extension was available in the test browser"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Fixed the returning-wallet hydration mismatch with a mount boundary. Dev and production reloads using a stored Phantom selection showed no hydration errors.",
+      "changes_made": [
+        "Split WalletButton into a server-safe neutral initial render and a wallet-aware child mounted after useEffect",
+        "Updated DEV_PLAN.md with the hydration fix and remaining real-wallet verification"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/components/wallet/WalletButton.tsx",
+          "purpose": "Renders Connect wallet identically on the server and first client render, then mounts adapter-dependent controls"
+        },
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Tracks the Prompt 5 hydration fix and the remaining manual wallet verification"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Place wallet-adapter hooks in a child rendered only after the parent mount effect",
+          "reason": "The server and first client render must not read adapter state restored from localStorage"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "No real Phantom extension was available for connection/signing validation",
+          "severity": "medium",
+          "status": "needs manual verification"
+        },
+        {
+          "issue": "The production browser console still reports 404 prefetch responses for /create, /pay and /dashboard, which are not implemented yet",
+          "severity": "low",
+          "status": "pre-existing future routes"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "A raw localStorage value Phantom is not valid for wallet-adapter's JSON-parsing storage hook",
+          "fix": "Used the valid JSON-serialized value \"\\\"Phantom\\\"\" for the returning-wallet browser test"
+        }
+      ],
+      "next_steps": [
+        "Developer manually verifies a real Phantom or Solflare connection when available",
+        "Wait for Prompt 5 gate confirmation before starting Prompt 6"
+      ],
+      "notes": "The browser storage test ran without a real wallet extension. No IDL, dependency pins, database code or key material was changed."
     }
   ]
 }

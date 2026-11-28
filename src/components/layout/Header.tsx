@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NetworkPill } from "@/components/ui/NetworkPill";
+import { WalletButton } from "@/components/wallet/WalletButton";
 import { Logo } from "./Logo";
 
 const NAV = [
@@ -17,13 +18,7 @@ export function Header() {
           <span className="hidden sm:inline-flex">
             <NetworkPill />
           </span>
-          {/* Wallet button arrives in Prompt 5 */}
-          <span
-            className="inline-flex min-h-10 items-center rounded-xl border border-dashed border-hairline px-3 text-xs text-muted"
-            aria-label="Wallet connection coming soon"
-          >
-            Wallet
-          </span>
+          <WalletButton />
         </div>
         <nav aria-label="Main" className="w-full sm:order-2 sm:w-auto">
           <ul className="flex gap-1">

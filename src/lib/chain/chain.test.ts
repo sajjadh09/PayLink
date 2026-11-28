@@ -13,6 +13,7 @@ import {
   parseInvoiceCode,
 } from "./codes";
 import { INVOICE_CODE_ALPHABET } from "./constants";
+import { parseUsdcBaseUnits } from "./balances";
 import { invoicePda, profilePda } from "./pda";
 import { toFriendlyChainError } from "./errors";
 import { withRpcRetry } from "./rpc";
@@ -50,6 +51,26 @@ describe("USDC amounts", () => {
     expect(localToUsdcBaseUnits("100", "0.012345").toString()).toBe("1240000");
     expect(usdcBaseUnitsToDisplay("1240000")).toBe("1.24");
     expect(usdcBaseUnitsToDisplay("100000")).toBe("0.10");
+  });
+});
+
+describe("USDC wallet balances", () => {
+  it("parses exact base units and rejects malformed or non-USDC precision", () => {
+    expect(
+      parseUsdcBaseUnits({
+        parsed: { info: { tokenAmount: { amount: "1234567", decimals: 6 } } },
+      })
+    ).toBe(1_234_567n);
+    expect(() =>
+      parseUsdcBaseUnits({
+        parsed: { info: { tokenAmount: { amount: "1234567", decimals: 9 } } },
+      })
+    ).toThrow(/unsupported amount format/i);
+    expect(() =>
+      parseUsdcBaseUnits({
+        parsed: { info: { tokenAmount: { amount: "1.5", decimals: 6 } } },
+      })
+    ).toThrow(/amount is invalid/i);
   });
 });
 
@@ -134,6 +155,16 @@ describe("RPC and wallet error handling", () => {
     expect(toFriendlyChainError(new Error("User rejected the request."))).toContain(
       "You declined the wallet request"
     );
+    expect(
+      toFriendlyChainError(Object.assign(new Error("Wallet is not ready"), { name: "WalletNotReadyError" }))
+    ).toContain("Install and unlock Phantom or Solflare");
+    expect(
+      toFriendlyChainError(
+        Object.assign(new Error("WalletSignTransactionError: User rejected the request"), {
+          name: "WalletSignTransactionError",
+        })
+      )
+    ).toContain("You declined the wallet request");
   });
 
   it("retries transient RPC failures with backoff", async () => {

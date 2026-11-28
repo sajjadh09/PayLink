@@ -10,7 +10,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 |-------|------|---------|---------|------|--------|
 | A Setup | Cutoff and eligibility check, wallets, devnet SOL and USDC, public repo | M0 (manual) | 0.5 h | Funded wallets, repo created | Done |
 | B Program | Write, build, test and deploy in Solana Playground; save program ID and IDL | 1 + M1 | 2.5 h | T1 to T15 pass, deployed | Done: T1 to T15 pass, deployed `57rPQ2...` |
-| C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | In progress: Prompts 2, 3 and 4 done; Prompt 5 not started |
+| C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | In progress: Prompts 2-5 implemented; returning-wallet hydration passes in dev and production; installed-wallet connection still needs manual verification |
 | D Core flow | FX, create invoice, checkout, pay, receipt | 6, 7, 8 | 4 h | AC-1 to AC-5 | Not started |
 | E Trust and dashboard | Dashboard, public profile, code lookup, help page | 9, 10 | 1.5 h | AC-6 to AC-9 | Not started |
 | F Polish and QA | P1 items, error states, mobile, full checklist | 11, 12 | 2 h | AC-1 to AC-10 | Not started |
@@ -38,6 +38,8 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 | Invoice PDA seeded by the 8-character code | A code alone finds the invoice; no lookup table |
 | Six currencies: NGN, KES, GHS, ZAR, BRL, USD | PRD v2 FR-03 |
 | Cash-out preview on /dashboard only, labelled Simulated | PRD routes table (Prompt 11 also mentions the receipt; PRD wins) |
+| Wallet network reminder instead of mismatch detection | Phantom's installed wallet-adapter API does not expose its selected network; the connected UI asks users to confirm Devnet before signing |
+| Wallet-dependent header state mounts after hydration | Prevent server/client markup differences when WalletProvider restores walletName from localStorage |
 
 ## Open items
 
@@ -46,6 +48,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 - [x] Devnet USDC mint from Circle's docs: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`
 - [x] Anchor version in Playground: 0.29.0
 - [ ] Free no-key FX endpoint (checked in Prompt 6)
+- [ ] Verify Phantom or Solflare connection and balances with an installed extension; Phantom network mismatch cannot be detected through the current adapter API
 - [x] Developer OK for best-effort in-memory FX cache and rate limit (no Redis or external service; mention in README limitations)
 
 ## Out of scope

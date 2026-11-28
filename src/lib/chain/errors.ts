@@ -44,6 +44,7 @@ export function toFriendlyChainError(error: unknown): string {
   if (programMessage) return programMessage;
 
   const message = error instanceof Error ? error.message.toLowerCase() : "";
+  const errorName = error instanceof Error ? error.name : "";
   const code =
     typeof error === "object" && error !== null && "code" in error
       ? error.code
@@ -51,6 +52,28 @@ export function toFriendlyChainError(error: unknown): string {
 
   if (code === 4001 || /user (rejected|declined)|rejected the request/.test(message)) {
     return "You declined the wallet request. Nothing was sent; you can try again when ready.";
+  }
+  if (errorName === "WalletNotReadyError" || errorName === "WalletLoadError") {
+    return "Install and unlock Phantom or Solflare, then connect your wallet again.";
+  }
+  if (errorName === "WalletWindowBlockedError") {
+    return "Your browser blocked the wallet window. Allow pop-ups for this site and try again.";
+  }
+  if (errorName === "WalletWindowClosedError") {
+    return "The wallet window was closed before the request finished. You can try again.";
+  }
+  if (errorName === "WalletTimeoutError") {
+    return "The wallet did not respond in time. Reopen it and try again.";
+  }
+  if (
+    errorName === "WalletConnectionError" ||
+    errorName === "WalletDisconnectedError" ||
+    errorName === "WalletNotConnectedError"
+  ) {
+    return "The wallet could not connect. Make sure it is unlocked and try again.";
+  }
+  if (errorName === "WalletSendTransactionError" || errorName === "WalletSignTransactionError") {
+    return "The wallet could not approve this transaction. Review the request and try again.";
   }
   if (/insufficient token|not enough usdc|insufficient funds for token/.test(message)) {
     return "This wallet does not have enough devnet USDC to pay this invoice.";
