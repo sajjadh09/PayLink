@@ -10,7 +10,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 |-------|------|---------|---------|------|--------|
 | A Setup | Cutoff and eligibility check, wallets, devnet SOL and USDC, public repo | M0 (manual) | 0.5 h | Funded wallets, repo created | Done |
 | B Program | Write, build, test and deploy in Solana Playground; save program ID and IDL | 1 + M1 | 2.5 h | T1 to T15 pass, deployed | Done: T1 to T15 pass, deployed `57rPQ2...` |
-| C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | In progress: Prompt 2 scaffold done |
+| C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | In progress: Prompts 2 and 3 done |
 | D Core flow | FX, create invoice, checkout, pay, receipt | 6, 7, 8 | 4 h | AC-1 to AC-5 | Not started |
 | E Trust and dashboard | Dashboard, public profile, code lookup, help page | 9, 10 | 1.5 h | AC-6 to AC-9 | Not started |
 | F Polish and QA | P1 items, error states, mobile, full checklist | 11, 12 | 2 h | AC-1 to AC-10 | Not started |

@@ -1,11 +1,123 @@
 @import "tailwindcss";
 
-/* Design tokens and the full dark neon theme arrive in Prompt 3. */
+/* PRD section 10 design tokens */
+@theme inline {
+  --color-night: #05060a;
+  --color-raised: #0b0d14;
+  --color-surface: #11141d;
+  --color-ink: #f4f5fa;
+  --color-muted: #8b90a7;
+  --color-purple: #9945ff;
+  --color-purple-soft: #b78aff; /* purple for text: passes WCAG AA on black */
+  --color-green: #14f195;
+  --color-success: #14f195;
+  --color-warning: #ffb020;
+  --color-danger: #ff4d6a;
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
 :root {
   color-scheme: dark;
+  --accent-gradient: linear-gradient(135deg, #9945ff 0%, #14f195 100%);
 }
 
 body {
-  background: #05060a;
-  color: #e6e8ef;
+  background-color: var(--color-night);
+  color: var(--color-ink);
+  /* faint grid plus two soft neon glows */
+  background-image:
+    radial-gradient(40rem 24rem at 10% -10%, rgb(153 69 255 / 0.18), transparent 70%),
+    radial-gradient(36rem 22rem at 100% 0%, rgb(20 241 149 / 0.1), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .glass {
+    background: rgb(17 20 29 / 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--color-hairline);
+  }
+
+  /* 1px gradient border on key cards */
+  .gradient-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(rgb(17 20 29 / 0.85), rgb(17 20 29 / 0.85)) padding-box,
+      var(--accent-gradient) border-box;
+  }
+
+  .bg-accent-gradient {
+    background-image: var(--accent-gradient);
+  }
+
+  .text-gradient {
+    background-image: var(--accent-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.04) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  .pulse-node {
+    animation: pulse-node 1.6s ease-out infinite;
+  }
+
+  .fade-in {
+    animation: fade-in 250ms ease-out both;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes pulse-node {
+  0% { box-shadow: 0 0 0 0 rgb(20 241 149 / 0.6); }
+  100% { box-shadow: 0 0 0 10px rgb(20 241 149 / 0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Every link and button gets a visible keyboard focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

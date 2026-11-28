@@ -542,6 +542,218 @@
         "Prompt 3: design system and landing page"
       ],
       "notes": "Verified in AI sandbox: npm install, typecheck, build, /api/health 200 with slot, check:program ALL CHECKS PASSED, discriminator 9aaa1f8786649c92 = sha256('global:create_invoice')[0..8]."
+    },
+    {
+      "session_id": "session_006",
+      "timestamp": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)",
+      "ai_agent": "Hark",
+      "current_phase": "Phase C: Foundation (Prompt 3)",
+      "progress": {
+        "completed": [
+          "Design system per PRD section 10",
+          "13 UI components",
+          "Header, footer, landing page",
+          "Dev-only component preview at /dev/components (404 in production)"
+        ],
+        "in_progress": [
+          "Developer runs the Prompt 3 checklist"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Prompt 2 scaffold pushed; developer moved on to Prompt 3.",
+      "changes_made": [
+        "Tailwind v4 theme tokens, glass and gradient-border styles, grid and glow background, reduced-motion fallback",
+        "Space Grotesk and JetBrains Mono via next/font",
+        "Components: Button, ButtonLink, Card, Input, Select, AddressChip, StatusBadge, VerifiedBadge, TxTimeline, AmountDisplay, NetworkPill, Skeleton, EmptyState, Toast",
+        "Landing page: hero, problem line, three steps, trust section with program ID chip, code lookup call to action"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/app/layout.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/app/page.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/.gitkeep",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/styles/globals.css",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/app/dev/components/ComponentShowcase.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/app/dev/components/page.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/landing/ExampleInvoice.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/landing/HowItWorks.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/landing/TrustSection.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/layout/Header.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/layout/Logo.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/AddressChip.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/AmountDisplay.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/Button.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/Card.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/EmptyState.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/Input.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/NetworkPill.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/Select.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/Skeleton.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/StatusBadge.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/Toast.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/TxTimeline.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/components/ui/VerifiedBadge.tsx",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/lib/cn.ts",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/lib/explorer.ts",
+          "purpose": "Prompt 3 design system / landing",
+          "last_modified": "Sat 2026-11-28 3:55 AM WAT (UTC+01:00)"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Colour token named 'night' instead of 'base'",
+          "reason": "Tailwind's text-base is a font-size utility, so a colour called base would clash",
+          "alternatives_considered": "--color-base"
+        },
+        {
+          "decision": "Purple text uses #B78AFF (purple-soft)",
+          "reason": "#9945FF on #05060A is 4.48:1, just under WCAG AA 4.5:1; purple stays for gradients and decoration",
+          "alternatives_considered": "#9945FF text"
+        },
+        {
+          "decision": "NetworkPill built now and shown in the header from sm width",
+          "reason": "Prompt 3 lists it among the components; it is FR-20 (P1) and costs little",
+          "alternatives_considered": "Wait for Prompt 11"
+        },
+        {
+          "decision": "Dev-only /dev/components route",
+          "reason": "Gives the test gate a place to check loading, empty and error states; returns 404 in production",
+          "alternatives_considered": "No preview page"
+        },
+        {
+          "decision": "No icon or classnames libraries",
+          "reason": "Inline SVG and a 3-line cn helper keep dependencies down",
+          "alternatives_considered": "lucide-react, clsx"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "Visual check not done by the AI: headless Chrome could not start in its sandbox (missing system libraries). Build, typecheck and server render verified.",
+          "severity": "medium",
+          "status": "open"
+        },
+        {
+          "issue": "/create, /pay and /dashboard links 404 until Prompts 6, 7 and 9",
+          "severity": "low",
+          "status": "expected"
+        },
+        {
+          "issue": "Submission cutoff time still to confirm",
+          "severity": "high",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Developer runs the Prompt 3 checklist on Windows",
+        "Prompt 4: chain library"
+      ],
+      "notes": "Contrast checked: muted #8B90A7 on #05060A 6.41:1, on #11141D 5.82:1; danger 6.29:1; warning 11.07:1; green 13.55:1."
     }
   ]
 }
