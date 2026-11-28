@@ -19,18 +19,58 @@ function requirePublicKey(name: string, value: string | undefined): PublicKey {
   }
 }
 
-export function getRpcUrl(): string {
-  return requireValue("NEXT_PUBLIC_SOLANA_RPC_URL", process.env.NEXT_PUBLIC_SOLANA_RPC_URL);
+export interface ChainConfig {
+  cluster: "devnet";
+  rpcUrl: string;
+  programId: PublicKey;
+  usdcMint: PublicKey;
 }
 
-export function getCluster(): string {
-  return requireValue("NEXT_PUBLIC_CLUSTER", process.env.NEXT_PUBLIC_CLUSTER);
+export function getChainConfig(): ChainConfig {
+  const cluster = requireValue("NEXT_PUBLIC_CLUSTER", process.env.NEXT_PUBLIC_CLUSTER);
+  if (cluster !== "devnet") {
+    throw new Error("NEXT_PUBLIC_CLUSTER must be set to devnet.");
+  }
+
+  const rpcUrl = requireValue(
+    "NEXT_PUBLIC_SOLANA_RPC_URL",
+    process.env.NEXT_PUBLIC_SOLANA_RPC_URL
+  );
+  try {
+    const parsedUrl = new URL(rpcUrl);
+    if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+      throw new Error("Unsupported protocol");
+    }
+  } catch {
+    throw new Error("NEXT_PUBLIC_SOLANA_RPC_URL must be a valid HTTP(S) URL.");
+  }
+
+  return {
+    cluster,
+    rpcUrl,
+    programId: requirePublicKey(
+      "NEXT_PUBLIC_PAYLINK_PROGRAM_ID",
+      process.env.NEXT_PUBLIC_PAYLINK_PROGRAM_ID
+    ),
+    usdcMint: requirePublicKey(
+      "NEXT_PUBLIC_USDC_MINT",
+      process.env.NEXT_PUBLIC_USDC_MINT
+    ),
+  };
+}
+
+export function getRpcUrl(): string {
+  return getChainConfig().rpcUrl;
+}
+
+export function getCluster(): "devnet" {
+  return getChainConfig().cluster;
 }
 
 export function getProgramId(): PublicKey {
-  return requirePublicKey("NEXT_PUBLIC_PAYLINK_PROGRAM_ID", process.env.NEXT_PUBLIC_PAYLINK_PROGRAM_ID);
+  return getChainConfig().programId;
 }
 
 export function getUsdcMint(): PublicKey {
-  return requirePublicKey("NEXT_PUBLIC_USDC_MINT", process.env.NEXT_PUBLIC_USDC_MINT);
+  return getChainConfig().usdcMint;
 }

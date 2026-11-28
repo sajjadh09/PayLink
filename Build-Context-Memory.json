@@ -754,6 +754,104 @@
         "Prompt 4: chain library"
       ],
       "notes": "Contrast checked: muted #8B90A7 on #05060A 6.41:1, on #11141D 5.82:1; danger 6.29:1; warning 11.07:1; green 13.55:1."
+    },
+    {
+      "session_id": "session_007",
+      "timestamp": "Sat 2026-11-28 2:13 PM WAT (UTC+01:00)",
+      "ai_agent": "Copilot",
+      "current_phase": "Phase C: Foundation (Prompt 4)",
+      "progress": {
+        "completed": [
+          "Prompt 4 chain library implemented: validated devnet config, PDA/code/amount helpers, typed account fetchers, instruction builders, retry and friendly error mapping",
+          "Legacy Anchor instruction builders verified against the unchanged IDL account names",
+          "npm test (9 tests), npm run typecheck, npm run build and npm run check:program passed",
+          "Devnet smoke script fetched 2 profiles and 10 invoices and verified typed reads for a profile and its 5 invoices"
+        ],
+        "in_progress": [
+          "Developer runs the Prompt 4 checklist"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Prompts 2 and 3 are complete. Prompt 4 chain library is implemented and automated checks pass.",
+      "changes_made": [
+        "Added src/lib/chain modules for config-backed program construction, PDAs, invoice codes, exact USDC math, account types and guards, RPC retries, friendly errors, fetchers and instruction builders",
+        "Added the browser Buffer polyfill and startup configuration validation",
+        "Added focused chain-library unit tests",
+        "Added buffer 6.0.3 as a direct exact-pinned dependency",
+        "Extended scripts/check-program.ts to fetch account types and exercise typed profile and freelancer-invoice reads"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/lib/chain/",
+          "purpose": "Prompt 4 client-side Solana helpers, typed chain reads and instruction builders"
+        },
+        {
+          "file": "src/lib/chain/chain.test.ts",
+          "purpose": "Invoice code, USDC math, PDA, instruction, retry and friendly-error tests"
+        },
+        {
+          "file": "src/app/browser-runtime.tsx",
+          "purpose": "Loads the Buffer polyfill in the browser"
+        },
+        {
+          "file": "src/lib/config.ts",
+          "purpose": "Validates all required devnet configuration at app startup"
+        },
+        {
+          "file": "scripts/check-program.ts",
+          "purpose": "Read-only devnet smoke check for deployed accounts, typed fetchers and an unsigned instruction"
+        },
+        {
+          "file": "package.json",
+          "purpose": "Declares the pinned browser Buffer polyfill dependency"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Keep the legacy IDL and the pinned Anchor 0.29.0 and web3.js 1.99.0 versions unchanged",
+          "reason": "The chain library is built for the existing Playground IDL format and dependency compatibility"
+        },
+        {
+          "decision": "Use exact integer arithmetic for USDC rounding and conversion",
+          "reason": "Avoid floating-point rounding below the required cent and enforce the 0.10 USDC minimum"
+        },
+        {
+          "decision": "Validate decoded Anchor accounts at runtime",
+          "reason": "Anchor's broad legacy Idl type does not fully infer account layouts; guards preserve strict typed fetcher results"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "npm install reported 23 dependency vulnerabilities (18 moderate and 5 high); no audit remediation was attempted",
+          "severity": "medium",
+          "status": "open"
+        },
+        {
+          "issue": "No manual browser or wallet interaction was run for Prompt 4",
+          "severity": "low",
+          "status": "open"
+        },
+        {
+          "issue": "check:program reports that the optional bigint native binding is unavailable and falls back to pure JavaScript; the check succeeds",
+          "severity": "low",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "The broad Anchor Idl return type did not structurally match the typed InvoiceAccount",
+          "fix": "Added runtime account-shape guards instead of unsafe casts"
+        },
+        {
+          "error": "An instruction-builder test used an off-curve address as a wallet owner",
+          "fix": "Changed fixtures to generated on-curve Keypair public keys"
+        }
+      ],
+      "next_steps": [
+        "Developer runs the Prompt 4 checklist",
+        "Wait for Prompt 4 gate confirmation before starting Prompt 5"
+      ],
+      "notes": "The IDL was not edited. No Prisma, Supabase or database dependencies/files/env vars were found or used. Historical Build-Context-Memory entries retain earlier database-plan notes."
     }
   ]
 }

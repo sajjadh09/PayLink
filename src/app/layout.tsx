@@ -4,7 +4,11 @@ import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ToastProvider } from "@/components/ui/Toast";
+import { BrowserRuntime } from "./browser-runtime";
+import { getChainConfig } from "@/lib/config";
 import "@/styles/globals.css";
+
+getChainConfig();
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", display: "swap" });
@@ -24,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
+        <BrowserRuntime />
         <ToastProvider>
           <a
             href="#main"

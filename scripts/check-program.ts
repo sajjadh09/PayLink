@@ -45,6 +45,37 @@ async function main(): Promise<void> {
   const provider: Provider = { connection };
   const program = new Program(idlJson as Idl, programId, provider);
 
+  const profileAccount = program.account.freelancerProfile;
+  const invoiceAccount = program.account.invoice;
+  if (!profileAccount || !invoiceAccount) {
+    throw new Error("The IDL is missing the FreelancerProfile or Invoice account type");
+  }
+  const [profiles, invoices] = await Promise.all([
+    profileAccount.all(),
+    invoiceAccount.all(),
+  ]);
+  console.log("FreelancerProfile accounts:", profiles.length);
+  console.log("Invoice accounts:          ", invoices.length);
+
+  const chain = await import("../src/lib/chain");
+  const sampleProfile = profiles[0]?.account;
+  if (sampleProfile) {
+    if (!chain.isFreelancerProfileAccount(sampleProfile)) {
+      throw new Error("A fetched FreelancerProfile does not match the account layout");
+    }
+    const fetchedProfile = await chain.getProfile(connection, sampleProfile.authority);
+    if (!fetchedProfile) {
+      throw new Error("A fetched FreelancerProfile could not be read through the chain library");
+    }
+    const freelancerInvoices = await chain.listInvoicesByFreelancer(
+      connection,
+      sampleProfile.authority
+    );
+    console.log("Typed chain reads:         ", `profile + ${freelancerInvoices.length} invoices`);
+  } else {
+    console.log("Typed chain reads:          skipped (no profile accounts exist yet)");
+  }
+
   const freelancer = Keypair.generate().publicKey; // throwaway address, never signs
   const code = randomCode();
   const [profile] = PublicKey.findProgramAddressSync(
