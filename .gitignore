@@ -1,0 +1,20 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*keypair*.json
+id.json
+*.pem
+
+# Dependencies and builds
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

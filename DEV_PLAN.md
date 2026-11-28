@@ -1,0 +1,53 @@
+# PayLink Development Plan
+
+Deadline: Sunday 29 November 2026 (exact cutoff time and timezone to be confirmed in the Dev3pack dashboard). Plan to submit at least two hours early.
+
+Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
+
+## Phases
+
+| Phase | Work | Prompts | Timebox | Gate | Status |
+|-------|------|---------|---------|------|--------|
+| A Setup | Cutoff and eligibility check, wallets, devnet SOL and USDC, public repo | M0 (manual) | 0.5 h | Funded wallets, repo created | In progress: repo created |
+| B Program | Write, build, test and deploy in Solana Playground; save program ID and IDL | 1 + M1 | 2.5 h | T1 to T15 pass, deployed | Not started |
+| C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | Not started |
+| D Core flow | FX, create invoice, checkout, pay, receipt | 6, 7, 8 | 4 h | AC-1 to AC-5 | Not started |
+| E Trust and dashboard | Dashboard, public profile, code lookup, help page | 9, 10 | 1.5 h | AC-6 to AC-9 | Not started |
+| F Polish and QA | P1 items, error states, mobile, full checklist | 11, 12 | 2 h | AC-1 to AC-10 | Not started |
+| G Ship | Vercel, README, demo video, submission | 13 + M2 | 2 h | Submitted early | Not started |
+
+## Cut rules
+
+- If Phase D is not done by the halfway point, skip Prompt 11 (all P1 extras).
+- If time is short, WhatsApp and Telegram share links are dropped first.
+- Freeze features 6 hours before the cutoff. Record the video 3 hours before. Submit 2 hours before.
+
+## Working rules
+
+- One prompt at a time. After each prompt: a short test checklist, then stop until the developer confirms the gate.
+- Commit after every passing gate. Never commit `.env` or keypair files.
+- On an error: root cause first (two sentences), then the smallest fix. Do not rewrite unrelated files.
+
+## Decisions
+
+| Decision | Reason |
+|----------|--------|
+| No database (Supabase and Prisma dropped) | The chain is the source of truth; fewer moving parts for a one-day build |
+| Program built in Solana Playground | Local program builds on Windows need WSL, which is not used |
+| Anchor 0.29.0 in Rust, matching TS client | Playground's supported crates pin anchor-lang 0.29.0 |
+| Invoice PDA seeded by the 8-character code | A code alone finds the invoice; no lookup table |
+| Six currencies: NGN, KES, GHS, ZAR, BRL, USD | PRD v2 FR-03 |
+| Cash-out preview on /dashboard only, labelled Simulated | PRD routes table (Prompt 11 also mentions the receipt; PRD wins) |
+
+## Open items
+
+- [ ] Exact submission cutoff time and timezone
+- [ ] Eligibility for the Dev3pack Nigeria local track
+- [x] Devnet USDC mint from Circle's docs: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`
+- [x] Anchor version in Playground: 0.29.0
+- [ ] Free no-key FX endpoint (checked in Prompt 6)
+- [ ] Developer OK for best-effort in-memory FX cache and rate limit
+
+## Out of scope
+
+Mainnet, custody, KYC, real fiat off-ramp, database, accounts, email login, embedded wallets, escrow, milestones, recurring invoices, Blinks, bots, native mobile app.

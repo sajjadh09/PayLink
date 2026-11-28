@@ -1,0 +1,323 @@
+{
+  "project_identity": {
+    "name": "PayLink",
+    "description": "A Solana devnet payment-link app for emerging-market freelancers and small merchants: invoices priced in local currency, paid in a fixed amount of USDC.",
+    "version": "0.2.0",
+    "stack": [
+      "Next.js App Router",
+      "TypeScript (strict)",
+      "Tailwind CSS",
+      "Solana devnet",
+      "@solana/web3.js",
+      "@solana/spl-token",
+      "Solana wallet adapter (Phantom, Solflare)",
+      "@coral-xyz/anchor (pinned to the Playground IDL format)",
+      "Anchor/Rust 0.29.0 via Solana Playground",
+      "Vitest",
+      "Vercel"
+    ],
+    "architecture_summary": "No database and no server-side state. An Anchor program on Solana devnet stores invoices (PDA seeded by the invoice code) and freelancer profiles, and pay_invoice moves USDC directly from client to freelancer. Next.js handles UI, FX conversion (/api/fx) and reads everything from chain.",
+    "repo_url": "https://github.com/sajjadh09/PayLink",
+    "created_at": "2026-11-27T19:00:00Z"
+  },
+  "sessions": [
+    {
+      "session_id": "session_001",
+      "timestamp": "2026-11-27T19:00:00Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Foundation and database setup",
+      "progress": {
+        "completed": [
+          "Initialized Next.js, TypeScript, and Tailwind",
+          "Installed Prisma and Solana dependencies",
+          "Created devnet health route",
+          "Designed and applied Prisma models",
+          "Configured private Supabase Session Pooler DATABASE_URL",
+          "Created and reviewed demo seed"
+        ],
+        "in_progress": [
+          "Preparing first application UI screens"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "PayLink project foundation and database design were initialized.",
+      "changes_made": [
+        "Created Next.js health route",
+        "Created Prisma schema and migration",
+        "Created demo seed",
+        "Added private environment handling"
+      ],
+      "file_module_map": [
+        {
+          "file": "app/api/health/route.ts",
+          "purpose": "Checks Solana devnet RPC connectivity",
+          "last_modified": "2026-11-27T19:00:00Z"
+        },
+        {
+          "file": "prisma/schema.prisma",
+          "purpose": "Defines User, Invoice, and Payment cache models",
+          "last_modified": "2026-11-27T19:00:00Z"
+        },
+        {
+          "file": "prisma/seed.ts",
+          "purpose": "Creates one demo freelancer and three demo invoices",
+          "last_modified": "2026-11-27T19:00:00Z"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "PostgreSQL is a cache and index",
+          "reason": "The on-chain program is the source of truth for payment state.",
+          "alternatives_considered": "Using PostgreSQL as authoritative payment status"
+        },
+        {
+          "decision": "Use Solana devnet",
+          "reason": "The hackathon build requires a safe test network.",
+          "alternatives_considered": "Mainnet deployment"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "Native Windows Rust/Anchor toolchain was unavailable",
+          "severity": "medium",
+          "status": "open"
+        },
+        {
+          "issue": "Wallet profile test and deployment require devnet SOL",
+          "severity": "medium",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Build the Anchor workspace",
+        "Implement initialize_profile",
+        "Add the invoice UI",
+        "Implement create_invoice and pay_invoice",
+        "Deploy and test on devnet"
+      ],
+      "notes": "Never store private keys or expose the Supabase DATABASE_URL."
+    },
+    {
+      "session_id": "session_002",
+      "timestamp": "2026-11-27T20:35:18Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "UI foundation and Anchor scaffolding",
+      "progress": {
+        "completed": [
+          "Created the anchor/ workspace",
+          "Implemented FreelancerProfile and initialize_profile",
+          "Created local and Solana Playground test sources",
+          "Built the profile program successfully in Solana Playground",
+          "Replaced the starter dashboard with a PayLink demo dashboard",
+          "Added a create-invoice local-currency/USDC preview route",
+          "Ran Next.js lint and production build successfully",
+          "Prepared PayLink project documents"
+        ],
+        "in_progress": [
+          "Invoice UI review and confirmation"
+        ],
+        "blocked": [
+          "Profile transaction test and devnet deployment"
+        ]
+      },
+      "last_session_summary": "Database and UI foundation work progressed; the Anchor profile program built in Solana Playground.",
+      "changes_made": [
+        "Created anchor/ workspace and profile source",
+        "Created dashboard and invoice preview UI",
+        "Excluded Playground tests from Next.js TypeScript include",
+        "Filled PayLink documentation files"
+      ],
+      "file_module_map": [
+        {
+          "file": "app/page.tsx",
+          "purpose": "Freelancer dashboard with demo invoice summaries",
+          "last_modified": "2026-11-27T20:35:18Z"
+        },
+        {
+          "file": "app/invoices/new/page.tsx",
+          "purpose": "Local-currency invoice preview and USDC conversion UI",
+          "last_modified": "2026-11-27T20:35:18Z"
+        },
+        {
+          "file": "anchor/programs/paylink/src/lib.rs",
+          "purpose": "FreelancerProfile PDA and initialize_profile instruction",
+          "last_modified": "2026-11-27T20:35:18Z"
+        },
+        {
+          "file": "tsconfig.json",
+          "purpose": "Excludes the browser-only Anchor test folder from Next.js type-checking",
+          "last_modified": "2026-11-27T20:35:18Z"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Use Solana Playground for Anchor build/test because Ubuntu is not installed",
+          "reason": "It avoids changing the developer machine while providing browser-based Anchor tooling.",
+          "alternatives_considered": "Native WSL Rust/Solana/Anchor installation"
+        },
+        {
+          "decision": "Keep invoice preview non-persistent",
+          "reason": "The current step is UI and conversion validation, not database or on-chain mutation.",
+          "alternatives_considered": "Writing preview values directly to PostgreSQL"
+        },
+        {
+          "decision": "Mark demo paid status explicitly",
+          "reason": "Database seed values must not be misrepresented as on-chain confirmations.",
+          "alternatives_considered": "Showing paid status without a demo label"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "Local Anchor program ID differs until synchronized with Solana Playground",
+          "severity": "high",
+          "status": "open"
+        },
+        {
+          "issue": "Profile test and devnet deployment remain unexecuted",
+          "severity": "high",
+          "status": "open"
+        },
+        {
+          "issue": "Invoice creation is still a preview and is not persisted",
+          "severity": "medium",
+          "status": "open"
+        },
+        {
+          "issue": "The app has no wallet adapter provider yet",
+          "severity": "medium",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "Next.js build initially included the Solana Playground test TypeScript file",
+          "context": "The file references browser globals and test names unavailable to Next.js type-checking.",
+          "resolution": "Excluded the root anchor/ directory in tsconfig.json; rerun build passed."
+        }
+      ],
+      "next_steps": [
+        "Confirm the create-invoice preview test checklist",
+        "Resume wallet-aware UI only after the developer selects the next step",
+        "Synchronize the Anchor program ID",
+        "Fund an explicit devnet-only wallet",
+        "Run the profile test and deploy",
+        "Implement create_invoice and pay_invoice",
+        "Add database/on-chain synchronization and receipts"
+      ],
+      "notes": "No private key, Supabase credential, or wallet secret was stored or printed. The project is currently using devnet and demo data."
+    },
+    {
+      "session_id": "session_003",
+      "timestamp": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)",
+      "ai_agent": "Hark",
+      "current_phase": "Phase A: Setup (kickoff for PRD v2.0)",
+      "progress": {
+        "completed": [
+          "Read PRD v2.0 and Build Prompts v2 in full",
+          "Reported contradictions, gaps and risks to the developer",
+          "Confirmed Solana Playground pins anchor-lang and anchor-spl 0.29.0",
+          "Took the devnet USDC mint from Circle's official docs",
+          "Rewrote the project documents to match PRD v2.0",
+          "Added MIT LICENSE and a secrets-safe .gitignore",
+          "Made the first commit to the public repo"
+        ],
+        "in_progress": [
+          "Phase A manual steps (M0): cutoff time, eligibility, funded wallets"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Sessions 001 and 002 built a Supabase/Prisma-based foundation and a profile-only Anchor program in a different workspace. That code is not in this repo.",
+      "changes_made": [
+        "PRD.md replaced with the full PRD v2.0",
+        "README.md, ARCHITECTURE.md, DEV_PLAN.md and AI_Starter.md rewritten for the no-database design",
+        "LICENSE (MIT) added",
+        ".gitignore added (env, keypairs, node_modules, build output)",
+        "project_identity updated with the developer's approval: no database, six currencies, repo URL"
+      ],
+      "file_module_map": [
+        {
+          "file": "PRD.md",
+          "purpose": "Product requirements, single source of truth",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "README.md",
+          "purpose": "Project overview, deployment table, setup, limitations",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "ARCHITECTURE.md",
+          "purpose": "Program accounts, instructions, routes, data flow, threats",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Phases, prompts, cut rules, decisions, open items",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "AI_Starter.md",
+          "purpose": "Rules for any AI agent working on the repo",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "LICENSE",
+          "purpose": "MIT licence",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": ".gitignore",
+          "purpose": "Keeps secrets, keypairs and build output out of Git",
+          "last_modified": "Sat 2026-11-28 2:05 AM WAT (UTC+01:00)"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Drop Supabase, Prisma and Solana Pay; the chain is the only source of truth",
+          "reason": "PRD v2.0: no database, fewer moving parts for a one-day build",
+          "alternatives_considered": "PostgreSQL as a cache and index (sessions 001 and 002)"
+        },
+        {
+          "decision": "Invoice PDA seeded by the 8-character code instead of a reference key",
+          "reason": "PRD v2.0 section 8: a code alone finds the invoice",
+          "alternatives_considered": "Random reference public key"
+        },
+        {
+          "decision": "Pin Anchor 0.29.0 in Rust and a matching TypeScript client",
+          "reason": "Solana Playground supported-crates.json pins anchor-lang 0.29.0, which emits the legacy IDL",
+          "alternatives_considered": "Anchor 0.30+ (not supported by Playground)"
+        },
+        {
+          "decision": "Milestones dropped",
+          "reason": "PRD v2.0 lists milestone payments as a non-goal",
+          "alternatives_considered": "Milestone parent/child invoices"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "Submission cutoff time and timezone not confirmed",
+          "severity": "high",
+          "status": "open"
+        },
+        {
+          "issue": "Wallets cannot report their selected network to the dApp, so FR-01 wrong-network warning is a hint plus friendly simulation-failure message",
+          "severity": "low",
+          "status": "open"
+        },
+        {
+          "issue": "Program tests T9 to T15 need real devnet USDC in the Playground wallet",
+          "severity": "medium",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Developer completes M0 (cutoff, eligibility, funded wallets)",
+        "Prompt 1: write lib.rs and Playground tests T1 to T15",
+        "Developer builds, tests and deploys in Playground (M1) and shares the program ID and IDL"
+      ],
+      "notes": "No private key, seed phrase or secret was requested, stored or committed. Older sessions are kept unchanged as history."
+    }
+  ]
+}
