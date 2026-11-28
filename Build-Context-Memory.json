@@ -318,6 +318,85 @@
         "Developer builds, tests and deploys in Playground (M1) and shares the program ID and IDL"
       ],
       "notes": "No private key, seed phrase or secret was requested, stored or committed. Older sessions are kept unchanged as history."
+    },
+    {
+      "session_id": "session_004",
+      "timestamp": "Sat 2026-11-28 2:15 AM WAT (UTC+01:00)",
+      "ai_agent": "Hark",
+      "current_phase": "Phase B: Program (Prompt 1)",
+      "progress": {
+        "completed": [
+          "Wrote program/src/lib.rs per PRD section 8",
+          "Wrote program/tests/paylink.test.ts covering T1 to T15"
+        ],
+        "in_progress": [
+          "Developer builds, tests and deploys in Solana Playground (M1)"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Project documents rewritten for PRD v2.0 and committed.",
+      "changes_made": [
+        "Added the Anchor program (single lib.rs, anchor-lang and anchor-spl 0.29.0)",
+        "Added the Playground test file for T1 to T15"
+      ],
+      "file_module_map": [
+        {
+          "file": "program/src/lib.rs",
+          "purpose": "Anchor program: profile and invoice PDAs, four instructions, errors, InvoicePaid event",
+          "last_modified": "Sat 2026-11-28 2:15 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "program/tests/paylink.test.ts",
+          "purpose": "Playground tests T1 to T15",
+          "last_modified": "Sat 2026-11-28 2:15 AM WAT (UTC+01:00)"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "USDC mint hard-coded in one program constant (4zMMC9...DU)",
+          "reason": "Developer confirmed it against Circle's docs",
+          "alternatives_considered": "Placeholder for the developer to paste"
+        },
+        {
+          "decision": "Text limits are UTF-8 bytes (32 and 80)",
+          "reason": "On-chain String length is measured in bytes",
+          "alternatives_considered": "Character counts"
+        },
+        {
+          "decision": "Tests use a fresh freelancer keypair each run and the Playground wallet as payer",
+          "reason": "Tests are re-runnable and payer is never the freelancer; SOL is sent by transfer, not airdrop",
+          "alternatives_considered": "Playground wallet as freelancer (profile would exist after the first run)"
+        },
+        {
+          "decision": "T5 uses the wrapped SOL mint as the wrong mint",
+          "reason": "It is a real mint on devnet, so no throwaway mint needs to be created",
+          "alternatives_considered": "Creating a new mint in the test"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "lib.rs was not compiled before commit: the AI sandbox has no C linker for a local cargo check. Playground build is the first compile.",
+          "severity": "medium",
+          "status": "open"
+        },
+        {
+          "issue": "Submission cutoff given as '5:00 am today' needs confirming (date and timezone)",
+          "severity": "high",
+          "status": "open"
+        },
+        {
+          "issue": "Next.js tsconfig must exclude program/ (Playground globals)",
+          "severity": "low",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Developer pastes lib.rs and the test file into Playground, builds, deploys and runs tests",
+        "Developer shares program ID, IDL JSON and test output",
+        "Prompt 2: scaffold the app"
+      ],
+      "notes": "No key or secret requested, stored or committed."
     }
   ]
 }

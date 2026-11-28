@@ -9,7 +9,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 | Phase | Work | Prompts | Timebox | Gate | Status |
 |-------|------|---------|---------|------|--------|
 | A Setup | Cutoff and eligibility check, wallets, devnet SOL and USDC, public repo | M0 (manual) | 0.5 h | Funded wallets, repo created | In progress: repo created |
-| B Program | Write, build, test and deploy in Solana Playground; save program ID and IDL | 1 + M1 | 2.5 h | T1 to T15 pass, deployed | Not started |
+| B Program | Write, build, test and deploy in Solana Playground; save program ID and IDL | 1 + M1 | 2.5 h | T1 to T15 pass, deployed | Code written (program/), awaiting Playground build, tests and deploy |
 | C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | Not started |
 | D Core flow | FX, create invoice, checkout, pay, receipt | 6, 7, 8 | 4 h | AC-1 to AC-5 | Not started |
 | E Trust and dashboard | Dashboard, public profile, code lookup, help page | 9, 10 | 1.5 h | AC-6 to AC-9 | Not started |
@@ -46,7 +46,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 - [x] Devnet USDC mint from Circle's docs: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`
 - [x] Anchor version in Playground: 0.29.0
 - [ ] Free no-key FX endpoint (checked in Prompt 6)
-- [ ] Developer OK for best-effort in-memory FX cache and rate limit
+- [x] Developer OK for best-effort in-memory FX cache and rate limit (no Redis or external service; mention in README limitations)
 
 ## Out of scope
 
