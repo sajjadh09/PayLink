@@ -397,6 +397,151 @@
         "Prompt 2: scaffold the app"
       ],
       "notes": "No key or secret requested, stored or committed."
+    },
+    {
+      "session_id": "session_005",
+      "timestamp": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)",
+      "ai_agent": "Hark",
+      "current_phase": "Phase C: Foundation (Prompt 2)",
+      "progress": {
+        "completed": [
+          "Phase B gate passed (developer): T1 to T15 pass, program deployed 57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB",
+          "Prompt 2 scaffold: Next.js app, env template, IDL, /api/health, check script, Windows README"
+        ],
+        "in_progress": [
+          "Developer runs the Prompt 2 checklist on Windows"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Prompt 1: lib.rs and Playground tests written; developer built, tested and deployed.",
+      "changes_made": [
+        "Scaffolded the Next.js App Router app",
+        "Added the Playground IDL unchanged",
+        "Added scripts/check-program.ts",
+        "Filled the README Windows setup, program ID and FX limitation"
+      ],
+      "file_module_map": [
+        {
+          "file": "package.json",
+          "purpose": "Exact-pinned dependencies and scripts",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "package-lock.json",
+          "purpose": "Lockfile for npm ci",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "tsconfig.json",
+          "purpose": "TypeScript strict; excludes program/",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "next.config.ts",
+          "purpose": "Next.js config",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "postcss.config.mjs",
+          "purpose": "Tailwind 4 PostCSS plugin",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "vitest.config.mts",
+          "purpose": "Vitest config",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": ".env.example",
+          "purpose": "Public env template with program ID and devnet USDC mint",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/app/layout.tsx",
+          "purpose": "Root layout",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/app/page.tsx",
+          "purpose": "Placeholder home (landing in Prompt 3)",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/app/api/health/route.ts",
+          "purpose": "GET /api/health: devnet slot or 503",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/lib/config.ts",
+          "purpose": "Reads and validates NEXT_PUBLIC_* env vars",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/lib/idl/paylink.json",
+          "purpose": "Playground IDL, unchanged, legacy format",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "src/styles/globals.css",
+          "purpose": "Tailwind import and base dark colours",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        },
+        {
+          "file": "scripts/check-program.ts",
+          "purpose": "Devnet check: program executable + unsigned createInvoice from IDL",
+          "last_modified": "Sat 2026-11-28 3:20 AM WAT (UTC+01:00)"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "@coral-xyz/anchor 0.29.0 exactly",
+          "reason": "IDL is legacy format (isMut, isSigner, publicKey); 0.30+ reads the new format only",
+          "alternatives_considered": "0.30.1, 0.32.1"
+        },
+        {
+          "decision": "@solana/web3.js 1.99.0 (latest 1.x)",
+          "reason": "Anchor 0.29 needs ^1.68; wallet-adapter-react 0.15.40 peers ^1.99.0; spl-token 0.4.15 peers ^1.95.5. npm ls shows one deduped copy",
+          "alternatives_considered": "web3.js 2.x/3.x (incompatible with Anchor 0.29)"
+        },
+        {
+          "decision": "Phantom and Solflare adapters only, not wallet-adapter-wallets",
+          "reason": "PRD names these two wallets; fewer dependencies",
+          "alternatives_considered": "@solana/wallet-adapter-wallets"
+        },
+        {
+          "decision": "Next.js 16.4.6, React 19.3.1, TypeScript 5.9.3, Tailwind 4.3.5, Vitest 5.1.2, Node 22.12+",
+          "reason": "Latest stable at time of writing; build, typecheck and check script verified; TypeScript 7 skipped as too new for Next",
+          "alternatives_considered": "Next 15.5"
+        },
+        {
+          "decision": "Program instruction built through program.methods with a read-only Provider { connection }",
+          "reason": "Anchor computes discriminators from the IDL; no wallet needed to build an instruction",
+          "alternatives_considered": "Manual BorshCoder encoding"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "Submission cutoff time still to confirm",
+          "severity": "high",
+          "status": "open"
+        },
+        {
+          "issue": "npm install reports deprecated uuid (transitive, from wallet-adapter deps); harmless",
+          "severity": "low",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "TS2722 program.methods.createInvoice possibly undefined (noUncheckedIndexedAccess)",
+          "fix": "Guard the method before calling"
+        }
+      ],
+      "next_steps": [
+        "Developer runs the Prompt 2 checklist on Windows",
+        "Prompt 3: design system and landing page"
+      ],
+      "notes": "Verified in AI sandbox: npm install, typecheck, build, /api/health 200 with slot, check:program ALL CHECKS PASSED, discriminator 9aaa1f8786649c92 = sha256('global:create_invoice')[0..8]."
     }
   ]
 }

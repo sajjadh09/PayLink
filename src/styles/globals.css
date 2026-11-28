@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Design tokens and the full dark neon theme arrive in Prompt 3. */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: #05060a;
+  color: #e6e8ef;
+}
