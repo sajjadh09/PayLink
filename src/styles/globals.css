@@ -121,3 +121,36 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body:has(.paylink-receipt) {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  body:has(.paylink-receipt) header,
+  body:has(.paylink-receipt) footer {
+    display: none !important;
+  }
+
+  body:has(.paylink-receipt) main {
+    flex: none !important;
+  }
+
+  .paylink-receipt,
+  .paylink-receipt * {
+    color: #111 !important;
+  }
+
+  .paylink-receipt .glass,
+  .paylink-receipt .gradient-border {
+    background: #fff !important;
+    border: 1px solid #bbb !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .paylink-receipt .receipt-no-print {
+    display: none !important;
+  }
+}

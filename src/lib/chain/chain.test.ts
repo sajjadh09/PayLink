@@ -103,6 +103,38 @@ describe("PDA derivation", () => {
   });
 });
 
+describe("invoice signature lookup", () => {
+  it("finds successful create and newest successful pay transactions", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CLUSTER", "devnet");
+    vi.stubEnv("NEXT_PUBLIC_SOLANA_RPC_URL", "https://api.devnet.solana.com");
+    vi.stubEnv("NEXT_PUBLIC_PAYLINK_PROGRAM_ID", programIdString);
+    vi.stubEnv("NEXT_PUBLIC_USDC_MINT", "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
+    const { getInvoiceSignatures } = await import("./fetchers");
+    const connection = {
+      getSignaturesForAddress: vi.fn().mockResolvedValue([
+        { signature: "newest-pay", err: null },
+        { signature: "failed-pay", err: { InstructionError: [0, "Custom"] } },
+        { signature: "create", err: null },
+      ]),
+      getTransaction: vi.fn(async (signature: string) => ({
+        meta: {
+          logMessages: [
+            signature === "create"
+              ? "Program log: Instruction: CreateInvoice"
+              : "Program log: Instruction: PayInvoice",
+          ],
+        },
+      })),
+    } as unknown as Connection;
+
+    await expect(getInvoiceSignatures(connection, Keypair.generate().publicKey)).resolves.toEqual({
+      create: "create",
+      pay: "newest-pay",
+    });
+    expect(connection.getTransaction).not.toHaveBeenCalledWith("failed-pay", expect.anything());
+  });
+});
+
 describe("legacy Anchor instruction builders", () => {
   it("builds instructions against exact legacy IDL account names", async () => {
     vi.stubEnv("NEXT_PUBLIC_CLUSTER", "devnet");
