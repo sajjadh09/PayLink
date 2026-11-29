@@ -1301,6 +1301,117 @@
         "Wait for Prompt 7 gate confirmation before starting Prompt 8"
       ],
       "notes": "Prompt 6 is verified by the developer. Prompt 7 tests and production build pass; only a real payer-signed transaction remains unverified. No private keys were accessed. The legacy IDL and pinned package versions were not changed."
+    },
+    {
+      "session_id": "session_013",
+      "timestamp": "2026-11-29T05:47:35+01:00",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Final sprint: Part 0, Part C and Part F",
+      "progress": {
+        "completed": [
+          "Recorded the developer-confirmed Prompt 7 gate: a second wallet paid a real invoice on the public checkout",
+          "Removed the unfinished Dashboard header link and checked that remaining internal links target implemented routes",
+          "Implemented /receipt/[code] with on-chain invoice and payer data, timestamps, create/pay Explorer links, paid-only VerifiedBadge, unpaid checkout link and print stylesheet",
+          "Added tests for selecting successful invoice creation and newest successful payment signatures",
+          "Rewrote README for implemented routes and accurate feature limitations; added Vercel Node 22.x environment guidance",
+          "Added the timed demo script and submission document with a 100-word description",
+          "npm test (21 tests), npm run typecheck and the post-Part-C npm run build passed"
+        ],
+        "in_progress": [],
+        "blocked": []
+      },
+      "last_session_summary": "Completed the requested final sprint parts: route cleanup, public on-chain receipt and submission documentation.",
+      "changes_made": [
+        "Removed the nonexistent dashboard route from Header and marked the developer-confirmed Prompt 7 payment gate in DEV_PLAN.md",
+        "Added the public receipt page with confirmed chain reads, signature lookup, friendly not-found/error states, PDF print action and print CSS",
+        "Added focused transaction-signature lookup coverage",
+        "Documented actual app routes, program accounts/instructions/error codes, setup, environment, limitations and Vercel deployment",
+        "Added DEMO_SCRIPT.md and SUBMISSION.md",
+        "Set package.json and package-lock.json root Node engine to >=22.12",
+        "Added final sprint status and append-only context entry"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/components/receipt/InvoiceReceipt.tsx",
+          "purpose": "Loads and renders public on-chain invoice receipt data and Explorer links"
+        },
+        {
+          "file": "src/app/receipt/[code]/page.tsx",
+          "purpose": "Next.js 16 dynamic receipt route"
+        },
+        {
+          "file": "src/styles/globals.css",
+          "purpose": "Receipt-only print stylesheet"
+        },
+        {
+          "file": "src/components/layout/Header.tsx",
+          "purpose": "Navigation links restricted to implemented routes"
+        },
+        {
+          "file": "README.md",
+          "purpose": "Accurate project, program, setup, Vercel and limitations documentation"
+        },
+        {
+          "file": "DEMO_SCRIPT.md",
+          "purpose": "Timed 2:30 Ada and Daniel Devnet walkthrough"
+        },
+        {
+          "file": "SUBMISSION.md",
+          "purpose": "100-word project description, checklist and spoken explanation"
+        },
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Final sprint status, environment values and scope decisions"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Skip dashboard, public profile and cash-out pages; remove the dashboard link instead of linking to a missing route",
+          "reason": "The unattended request explicitly limited work to Parts 0, C and F and prohibited extras"
+        },
+        {
+          "decision": "Keep the Rust declare_id placeholder unchanged and document it",
+          "reason": "The requested code work was limited to the receipt; the deployed app uses the confirmed program ID from environment configuration"
+        },
+        {
+          "decision": "Use the existing confirmed-commitment signature fetcher and print only when the on-chain status is Paid",
+          "reason": "Reuse existing chain helpers and prevent a locally inferred status from appearing verified"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "Receipt browser visuals and the actual window.print dialog were not tested because the user prohibited browser tools",
+          "severity": "medium",
+          "status": "needs manual browser verification"
+        },
+        {
+          "issue": "Dashboard and public profile routes remain intentionally unimplemented",
+          "severity": "low",
+          "status": "skipped by sprint scope"
+        },
+        {
+          "issue": "The checked-in Rust declare_id is a Solana Playground placeholder and must be synchronized there before rebuilding",
+          "severity": "medium",
+          "status": "documented"
+        },
+        {
+          "issue": "Local validation used Node 26.13.1; deployment instructions explicitly configure Vercel for Node.js 22.x",
+          "severity": "low",
+          "status": "environment noted"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "The first signature-helper test import triggered chain configuration validation before test environment variables were set",
+          "fix": "Moved the fetcher import into the test after stubbing the required Devnet variables; reran all tests successfully"
+        }
+      ],
+      "next_steps": [
+        "Run browser-based paid, unpaid, unknown-code and print/PDF receipt checks when permitted",
+        "Configure the documented Vercel environment and Node 22.x before deployment",
+        "Add the real Vercel URL and recorded demo URL to the submission after publishing"
+      ],
+      "notes": "No browser, web-fetch, external search, private key, seed phrase or IDL was accessed. No dashboard/profile extras were built. Do not push commits; the user explicitly prohibited git push."
     }
   ]
 }

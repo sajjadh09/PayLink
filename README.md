@@ -1,128 +1,178 @@
 # PayLink
 
-**Get paid by anyone, anywhere, in seconds and for pennies.**
+**Shareable Solana devnet invoices, paid directly in USDC.**
 
-PayLink lets freelancers and merchants in emerging markets share an invoice link backed by a Solana program. The freelancer prices the work in local currency (NGN, KES, GHS, ZAR, BRL or USD), PayLink fixes the USDC amount, and the client pays from any Solana wallet. The program sends the USDC straight to the freelancer, marks the invoice paid and updates the freelancer's public on-chain payment record.
+PayLink is a non-custodial invoicing demo for freelancers working with international clients. A freelancer creates an invoice in local currency; a client reviews the fixed USDC amount, pays from a Solana wallet, and anyone can verify the result on-chain.
 
-Built for the **Dev3pack Global Hackathon (Solana track)**, 27 to 29 November 2026. Devnet only.
+Built for the Dev3pack Global Hackathon, Solana track. **Devnet only; no real money.**
 
 ## The problem
 
-Freelancers in Nigeria, Kenya, Ghana, South Africa, Brazil and similar markets serve clients abroad, but getting paid is painful. International processors often block or restrict their accounts, wires and remittances take 3 to 10% in fees and days to arrive, and local currency volatility erodes income while money is in transit.
+Freelancers in Nigeria, Kenya, Ghana, South Africa, Brazil and similar markets can have difficulty receiving international payments. Traditional processors may restrict access, while wires can be slow and costly and local currency values can change while a payment is in transit.
 
 ## The solution
 
-1. The freelancer connects a wallet, enters an amount in local currency and sees the live rate and the final USDC amount.
-2. They sign one transaction. The invoice is recorded on-chain and they get a link (`/pay/CODE`), a code (`PL-XXXX-XXXX`) and a QR code.
-3. The client opens the link or types the code, checks the freelancer's name, address and amount, and pays with Phantom or Solflare.
-4. The program transfers exactly that USDC to the freelancer, marks the invoice Paid and updates their profile in the same transaction.
-5. Anyone can open the receipt or the freelancer's public profile and verify every number on Solana Explorer.
+PayLink records the invoice and payment on Solana instead of relying on an application database. The freelancer sees the exchange rate and final USDC amount before signing. The client sees the recipient and exact amount before paying. USDC moves directly from the payer's token account to the freelancer's token account; PayLink never takes custody.
+
+## How it works
+
+1. Connect Phantom or Solflare on Devnet and create an invoice in NGN, KES, GHS, ZAR, BRL or USD.
+2. Review the rate, final USDC amount, public name/description and expiry. Sign one transaction to create the freelancer's USDC token account if needed, initialize a missing profile, and create the invoice.
+3. Share the generated code, `/pay/CODE` link or QR code.
+4. The client opens the public checkout, reviews the invoice and payment preview, connects a wallet and signs `pay_invoice`.
+5. After confirmation, PayLink re-reads the invoice and verifies the paid status and payer. The public receipt shows the on-chain details and Explorer links.
 
 ## Architecture
 
-There is no database or persistent application state; the chain is the source of truth. `/api/fx` uses only an in-memory cache and best-effort rate limit. See [ARCHITECTURE.md](./ARCHITECTURE.md).
+There is no database and no persistent application state. Invoice and profile accounts on Solana are the source of truth. The FX route has only a per-process, in-memory cache and best-effort rate limit.
 
 ```text
-Browser (Next.js app on Vercel)
-  |-- wallet-adapter (Phantom, Solflare) --signs--> Solana devnet
-  |-- reads via RPC: invoice PDA, profile PDA, getProgramAccounts, signatures
-  |-- /api/fx      FX proxy (60 s in-memory cache, labelled fallback table)
-  '-- /api/health  strict RPC check; NetworkPill uses the HTTP-200 soft check and current slot
-
-Solana devnet
-  '-- Anchor program "paylink"
-        FreelancerProfile PDA  ["profile", authority]
-        Invoice PDA            ["invoice", code]
-        initialize_profile | create_invoice | cancel_invoice | pay_invoice
+Browser: Next.js App Router, TypeScript, Tailwind
+  |-- Phantom / Solflare wallet adapter signs transactions
+  |-- Solana RPC reads invoice/profile PDAs and invoice transaction signatures
+  |-- /api/fx      ExchangeRate-API proxy, 60-second in-memory cache, fallback table
+  '-- /api/health  Devnet RPC check; NetworkPill uses the HTTP-200 soft response
+        |
+        v
+Solana Devnet: Anchor program "paylink"
+  |-- FreelancerProfile PDA: ["profile", authority]
+  |-- Invoice PDA:           ["invoice", 8 code bytes]
+  '-- initialize_profile | create_invoice | cancel_invoice | pay_invoice
 ```
 
-## Deployment
+### Routes implemented
 
-| Item | Value |
-|------|-------|
-| Network | Solana devnet |
-| Program ID | `57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB` |
-| Program on Explorer | [View on Solana Explorer (devnet)](https://explorer.solana.com/address/57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB?cluster=devnet) |
-| USDC mint (devnet, from Circle's docs) | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
-| Live demo | _Added after Vercel deployment_ |
-| Demo video | _Added before submission_ |
+| Route | What it does |
+|---|---|
+| `/` | Product landing page and links to create or look up an invoice |
+| `/create` | Create and share an on-chain invoice |
+| `/pay` | Look up an invoice code |
+| `/pay/[code]` | Public invoice checkout and payment |
+| `/receipt/[code]` | Public on-chain receipt and transaction links |
+| `/help/devnet` | Devnet SOL and USDC funding guidance |
+| `/api/fx?currency=NGN` | FX quote, with the supported currency set validated by the route |
+| `/api/health` | Strict Devnet RPC status check |
+| `/api/health?soft=1` | Browser-safe HTTP 200 health response, including when RPC is unavailable |
+| `/dev/components` | Development-only component showcase; intentionally returns 404 in production |
 
-## Solana libraries and SDKs
+The freelancer dashboard and public profile page are **not implemented**. Profile accounts are created and updated by the program, but the app does not yet provide a profile-view route.
 
-- Rust: `anchor-lang` and `anchor-spl` 0.29.0 (the versions Solana Playground supports)
-- TypeScript (exact pins): `@coral-xyz/anchor` 0.29.0 (reads the legacy IDL Playground exports), `@solana/web3.js` 1.99.0, `@solana/spl-token` 0.4.15, `@solana/wallet-adapter-react` 0.15.40, `@solana/wallet-adapter-react-ui` 0.9.40, `@solana/wallet-adapter-base` 0.9.28, `@solana/wallet-adapter-phantom` 0.9.30, `@solana/wallet-adapter-solflare` 0.6.34
-- App: Next.js 16.4.6 (App Router), React 19.3.1, TypeScript 5.9.3 (strict), Tailwind CSS 4.3.5, qrcode.react 4.2.0, Vitest 5.1.2
+## Solana program
 
-## Setup on Windows
+- **Deployed program ID:** `57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB`
+- **Explorer:** [PayLink program on Solana Explorer (Devnet)](https://explorer.solana.com/address/57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB?cluster=devnet)
+- **Devnet USDC mint:** `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`
+- **Rust source and Playground tests:** [`program/`](./program/)
+- **Build/deploy environment:** Solana Playground; the deployed address is configured by `NEXT_PUBLIC_PAYLINK_PROGRAM_ID`.
 
-Windows only. No WSL, Docker or Linux tools are needed. The Solana program is built and deployed in [Solana Playground](https://beta.solpg.io) in the browser; its source is in `program/`.
+The checked-in `program/src/lib.rs` keeps Solana Playground's `declare_id!` placeholder (`11111111111111111111111111111111`), which Playground replaces when building/deploying. The deployed address above is the confirmed app configuration; synchronize the source ID in Playground before rebuilding or redeploying.
 
-**Prerequisites:** Node.js 22 LTS (22.12 or newer) or 24 LTS, Git for Windows, and Chrome, Edge or Brave with Phantom or Solflare switched to devnet.
+### Instructions and accounts
 
-Run these in **PowerShell**:
+Amounts are USDC base units (six decimals), local amounts are minor units, and timestamps are Unix seconds.
+
+| Instruction | Effect | Accounts (Anchor IDL names) |
+|---|---|---|
+| `initialize_profile(name)` | Creates a freelancer profile | `authority`, `profile`, `systemProgram` |
+| `create_invoice(code, amount, localAmount, localCurrency, description, expiresAt)` | Creates a pending invoice with a fixed USDC amount | `freelancer`, `profile`, `invoice`, `mint`, `systemProgram` |
+| `cancel_invoice()` | Cancels the owner's pending invoice | `freelancer`, `invoice` |
+| `pay_invoice()` | Transfers the exact invoice amount, records payer/time, and updates the freelancer profile in the same transaction | `payer`, `invoice`, `freelancerProfile`, `mint`, `payerTokenAccount`, `freelancerTokenAccount`, `tokenProgram` |
+
+| Account | PDA seeds | Stored data |
+|---|---|---|
+| `FreelancerProfile` | `["profile", authority public key]` | Authority, display name, completed count, total received, creation time, bump |
+| `Invoice` | `["invoice", 8 code bytes]` | Freelancer, code, mint, USDC/local amounts and currency, description, status, timestamps, payer, bump |
+
+Codes use `23456789ABCDEFGHJKMNPQRSTUVWXYZ` and display as `PL-XXXX-XXXX`. The program rejects self-payment, invalid mints/accounts, non-pending or expired invoices, invalid codes and oversized text.
+
+### Program errors
+
+| Code | Error | Meaning |
+|---:|---|---|
+| 6000 | `InvalidAmount` | Amount must be positive |
+| 6001 | `InvalidExpiry` | Expiry must be in the future |
+| 6002 | `DescriptionTooLong` | Description exceeds 80 UTF-8 bytes |
+| 6003 | `NameTooLong` | Name exceeds 32 UTF-8 bytes |
+| 6004 | `InvalidCode` | Code is outside the safe alphabet |
+| 6005 | `InvalidMint` | Mint is not the configured Devnet USDC |
+| 6006 | `InvoiceNotPending` | Invoice is already paid or cancelled |
+| 6007 | `InvoiceExpired` | Invoice has expired |
+| 6008 | `SelfPayment` | Freelancer cannot pay their own invoice |
+| 6009 | `Unauthorized` | Signer is not the invoice owner |
+| 6010 | `InvalidTokenAccount` | Token account owner or mint is wrong |
+| 6011 | `MathOverflow` | On-chain payment total overflowed |
+
+### Solana libraries and SDKs
+
+- Rust program: `anchor-lang` and `anchor-spl` 0.29.0, built in Solana Playground.
+- TypeScript client: `@coral-xyz/anchor` 0.29.0 for the legacy Playground IDL, `@solana/web3.js` 1.99.0, `@solana/spl-token` 0.4.15.
+- Wallets: `@solana/wallet-adapter-react` 0.15.40, React UI 0.9.40, base 0.9.28, Phantom 0.9.30 and Solflare 0.6.34.
+- App and tests: Next.js 16.4.6 App Router, React 19.3.1, TypeScript 5.9.3 strict, Tailwind CSS 4.3.5, Vitest 5.1.2 and `qrcode.react` 4.2.0.
+
+These are the exact versions in `package.json`; do not upgrade the Anchor client or web3.js independently of the legacy IDL integration.
+
+## Windows PowerShell setup
+
+Use Node.js 22.x (22.12 or newer), Git for Windows, and Chrome, Edge or Brave. Install Phantom or Solflare and select Devnet. The Anchor program is built in Solana Playground; this repository does not require WSL, Docker or a local Rust toolchain.
 
 ```powershell
-# 1. Check Node and npm
-node -v          # must print v22.12.0 or newer
-npm -v
-
-# 2. Clone and install (exact versions from package-lock.json)
 git clone https://github.com/sajjadh09/PayLink.git
-cd PayLink
+Set-Location PayLink
 npm ci
-
-# 3. Create your local environment file (public values only)
 Copy-Item .env.example .env.local
-
-# 4. Check the deployed program on devnet (sends nothing, signs nothing)
 npm run check:program
-
-# 5. Run the app
 npm run dev
-# open http://localhost:3000 and http://localhost:3000/api/health
 ```
 
-Other commands: `npm run build` (production build), `npm run typecheck`, `npm test`.
+Open `http://localhost:3000`. To verify the health route, open `http://localhost:3000/api/health`.
 
-If PowerShell says running scripts is disabled when you run `npm`, run this once and open a new PowerShell window:
+Run the automated checks in PowerShell:
 
 ```powershell
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+npm test
+npm run typecheck
+npm run build
 ```
 
-### Environment variables
+`npm run check:program` is a read-only Devnet check; it sends no transaction and signs nothing.
 
-| Name | Value |
-|------|-------|
-| `NEXT_PUBLIC_CLUSTER` | `devnet` |
-| `NEXT_PUBLIC_SOLANA_RPC_URL` | `https://api.devnet.solana.com` |
-| `NEXT_PUBLIC_PAYLINK_PROGRAM_ID` | `57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB` |
-| `NEXT_PUBLIC_USDC_MINT` | Devnet USDC (see `.env.example`) |
-| `FX_API_URL` | `https://open.er-api.com/v6/latest/USD` (no key; cached for 60 seconds) |
+## Environment variables
 
-The IDL in `src/lib/idl/paylink.json` is the one exported from Solana Playground, unchanged. It is the legacy Anchor format, so the app uses `@coral-xyz/anchor` 0.29.0. The IDL has no address, so the program ID comes from `NEXT_PUBLIC_PAYLINK_PROGRAM_ID`, and PDA seeds are derived in code: profile `["profile", authority]`, invoice `["invoice", 8 code bytes]`.
+Copy `.env.example` to `.env.local` for local development. Vercel needs the following public variables in each environment where the app runs:
 
-## Project documents
+| Variable | Required | Value |
+|---|---|---|
+| `NEXT_PUBLIC_CLUSTER` | Yes | `devnet` |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | Yes | `https://api.devnet.solana.com` or a dedicated Devnet RPC URL |
+| `NEXT_PUBLIC_PAYLINK_PROGRAM_ID` | Yes | `57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB` |
+| `NEXT_PUBLIC_USDC_MINT` | Yes | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
+| `FX_API_URL` | Optional | `https://open.er-api.com/v6/latest/USD`; the app has this default and a labelled fallback |
 
-- [PRD.md](./PRD.md): product requirements, the single source of truth
-- [ARCHITECTURE.md](./ARCHITECTURE.md): system design and data flow
-- [DEV_PLAN.md](./DEV_PLAN.md): phases, build prompts and current status
-- [AI_Starter.md](./AI_Starter.md): rules for any AI agent working on this repo
-- [Build-Context-Memory.json](./Build-Context-Memory.json): append-only build log
+There are no private-key, database or API-key environment variables. `FX_API_URL` is server-only.
 
-## Security
+## Deploying to Vercel
 
-- No private keys, seed phrases or secrets in code, logs or Git. `.env*` and keypair files are git-ignored.
-- PayLink never holds funds. USDC moves directly from client to freelancer.
-- The program only accepts the USDC mint, enforces the exact amount and recipient, and rejects self-payment and double payment.
+1. Import the GitHub repository into Vercel and keep the project root at the repository root.
+2. In the Vercel project settings, select **Node.js 22.x**.
+3. Add the four required `NEXT_PUBLIC_*` variables above to Production, Preview and Development as needed. Add `FX_API_URL` only if you want to override the default endpoint.
+4. Deploy and check `/`, `/create`, `/pay`, `/help/devnet`, `/api/health`, and `/api/fx?currency=NGN`. A receipt requires an existing invoice code.
 
-## Limitations
+`package.json` declares the requested minimum Node engine (`>=22.12`). The application is Devnet-only; do not use production settings to imply mainnet support.
 
-- Devnet only. No mainnet, no real money.
-- The cash-out preview is simulated and labelled as such.
-- FX rate caching (60 s) and rate limiting on `/api/fx` are in-memory and best-effort only. Serverless instances do not share memory, so limits reset and caches differ between instances. When the FX source fails, a labelled fallback rate table is used.
-- `/api/fx` uses ExchangeRate-API's free Open Access endpoint. It updates daily and permits caching. Its terms require attribution, shown beside the quote as a visible "Exchange rates by ExchangeRate-API" link to the provider. Fallback rates remain labelled "Indicative, not live".
-- The profile is an on-chain payment record, not a trust score. Someone could still pay themselves from a second wallet.
+## Demo walkthrough
+
+See [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) for a timed 2:30 walkthrough. Use a funded freelancer wallet and a separate funded payer wallet, both on Devnet. Create an invoice, pay it from the second wallet, open its receipt and verify the transaction links on Explorer.
+
+## Limitations and future work
+
+- Devnet only; no real money, mainnet support, custody or fiat off-ramp.
+- FX provider rates update daily. If the provider is unavailable, the UI labels fallback values **“Indicative, not live.”** Attribution links to ExchangeRate-API are displayed near the quote.
+- FX cache and rate limiting are per-process and best-effort; serverless instances do not share their in-memory state.
+- No dashboard, dashboard cancellation UI, public profile page, cash-out preview or persistent database is implemented.
+- Wallet-adapter cannot reliably report a wallet's selected network; the connected UI reminds users to confirm Devnet.
+- Vercel deployment URL and recorded demo video have not been added to this repository.
+
+Future work, if in scope, includes the dashboard and public profile, improving resilient FX caching, and a real off-ramp. Mainnet, custody, KYC, embedded wallets and a database remain out of scope.
 
 ## Licence
 
