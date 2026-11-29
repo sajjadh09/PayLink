@@ -1,4 +1,4 @@
-import type { Connection, PublicKey } from "@solana/web3.js";
+import type { Commitment, Connection, PublicKey } from "@solana/web3.js";
 import { INVOICE_FREELANCER_OFFSET } from "./constants";
 import { invoicePda, profilePda } from "./pda";
 import { createPaylinkProgram } from "./program";
@@ -13,14 +13,15 @@ import { isFreelancerProfileAccount, isInvoiceAccount } from "./types";
 
 export async function getProfile(
   connection: Connection,
-  authority: PublicKey
+  authority: PublicKey,
+  commitment: Commitment = "confirmed"
 ): Promise<FreelancerProfileAccount | null> {
   const program = createPaylinkProgram(connection);
   const accountClient = program.account.freelancerProfile;
   if (!accountClient) throw new Error("The FreelancerProfile account is missing from the IDL.");
 
   const account = await withRpcRetry(() =>
-    accountClient.fetchNullable(profilePda(authority))
+    accountClient.fetchNullable(profilePda(authority), commitment)
   );
   if (account === null) return null;
   if (!isFreelancerProfileAccount(account)) {
@@ -31,14 +32,15 @@ export async function getProfile(
 
 export async function getInvoice(
   connection: Connection,
-  code: string
+  code: string,
+  commitment: Commitment = "confirmed"
 ): Promise<InvoiceAccount | null> {
   const program = createPaylinkProgram(connection);
   const accountClient = program.account.invoice;
   if (!accountClient) throw new Error("The Invoice account is missing from the IDL.");
 
   const account = await withRpcRetry(() =>
-    accountClient.fetchNullable(invoicePda(code))
+    accountClient.fetchNullable(invoicePda(code), commitment)
   );
   if (account === null) return null;
   if (!isInvoiceAccount(account)) {

@@ -1179,6 +1179,128 @@
         "Complete the health polling fix and Prompt 7 payment flow, validate it, and wait for the developer's gate confirmation"
       ],
       "notes": "The invoice code was supplied by the developer. No keys or private wallet material were requested or accessed."
+    },
+    {
+      "session_id": "session_012",
+      "timestamp": "2026-11-29T00:45:00Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Phase D: Prompt 7 checkout and health polling",
+      "progress": {
+        "completed": [
+          "Diagnosed the health warning: the prior five-second server-side RPC timeout produced two TimeoutError retries before a later response returned HTTP 200; no RPC HTTP 429 was observed",
+          "Added short server-side health retries, HTTP-status-only server logging, strict 503 and soft HTTP-200 failure responses",
+          "Changed NetworkPill to poll only /api/health?soft=1 every 30 seconds and quietly show Devnet - status unavailable on failure",
+          "Built /pay code lookup and public /pay/[code] invoice details, with a mount-gated wallet action and post-mount expiry countdown",
+          "Built payment balance checks, exact transaction preview, self-payment/status blocks, required progress steps, FundsNotice, confirmed send and confirmation, and paid/payer re-read retries",
+          "Loaded the developer-confirmed PL-66EC-QRTV invoice in the production browser without connecting a wallet",
+          "npm test: 20 tests passed; npm run typecheck and npm run build passed"
+        ],
+        "in_progress": [
+          "Developer manually tests a payer-signed payment and edge cases with a funded Phantom or Solflare wallet on Devnet"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Prompt 6 was confirmed by the developer with a real devnet invoice. The following session fixed soft health polling and implemented Prompt 7 checkout/payment.",
+      "changes_made": [
+        "Added status-logged health RPC fetch, short retry/backoff, and strict versus soft status responses",
+        "Made NetworkPill use the soft endpoint at a 30-second interval and render a quiet unavailable state",
+        "Added /pay code lookup and public invoice checkout without requiring a connected wallet",
+        "Added exact token-account/SOL fee checks, pay_invoice signing and sending phases, confirmation, verified re-read and explorer/receipt links",
+        "Added health endpoint tests and customizable payment timeline steps",
+        "Updated checkout documentation and recorded the Prompt 6 gate plus the health diagnosis"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/app/api/health/route.ts",
+          "purpose": "Retries server-side devnet slot checks, logs upstream HTTP status server-side, returns strict 503 or soft HTTP 200"
+        },
+        {
+          "file": "src/app/api/health/route.test.ts",
+          "purpose": "Tests successful retry, soft HTTP-200 failure body and strict HTTP-503 failure"
+        },
+        {
+          "file": "src/components/ui/NetworkPill.tsx",
+          "purpose": "Polls the soft health endpoint every 30 seconds and quietly shows an unavailable label"
+        },
+        {
+          "file": "src/app/pay/page.tsx",
+          "purpose": "Invoice-code lookup route metadata and page"
+        },
+        {
+          "file": "src/components/pay/InvoiceLookupForm.tsx",
+          "purpose": "Parses codes, checks invoice existence and reports unknown code errors"
+        },
+        {
+          "file": "src/app/pay/[code]/page.tsx",
+          "purpose": "Next.js 16 dynamic route entry using promised params"
+        },
+        {
+          "file": "src/components/pay/InvoiceCheckout.tsx",
+          "purpose": "Public on-chain invoice details, expiry countdown, exact pay preview and verified wallet payment flow"
+        },
+        {
+          "file": "src/lib/chain/fetchers.ts",
+          "purpose": "Supports explicit RPC commitment on invoice and profile reads"
+        },
+        {
+          "file": "src/components/ui/TxTimeline.tsx",
+          "purpose": "Supports flow-specific labels while retaining existing timeline behavior"
+        },
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Marks Prompt 6 verified and tracks the health fix and Prompt 7 manual payment gate"
+        },
+        {
+          "file": "Build-Context-Memory.json",
+          "purpose": "Append-only record of the health fix and Prompt 7 implementation"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Separate wallet signing from raw transaction sending",
+          "reason": "Wallet-adapter sendTransaction combines signing and sending; signTransaction followed by sendRawTransaction lets the UI accurately expose awaiting-signature and sending states"
+        },
+        {
+          "decision": "Keep server health status logging in the route's custom fetch and send only a friendly message to the browser",
+          "reason": "The underlying HTTP response status is diagnostic server data; the NetworkPill should never create a browser-visible non-2xx request"
+        },
+        {
+          "decision": "Use confirmed commitment for payment preflight, confirmation and invoice re-reads",
+          "reason": "The payer only sees success after the matching on-chain state is visible at the same commitment"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "A real payer-signed Prompt 7 transaction was not performed in this environment",
+          "severity": "medium",
+          "status": "manual verification pending"
+        },
+        {
+          "issue": "The browser reports a 404 for the existing Dashboard navigation prefetch because that route belongs to a later prompt; checkout and health routes themselves returned 200",
+          "severity": "low",
+          "status": "known future route"
+        },
+        {
+          "issue": "No usable Phantom extension was available for this browser checkout validation",
+          "severity": "medium",
+          "status": "manual payment test required"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "The first typecheck rejected a commitment property on wallet-adapter SendTransactionOptions",
+          "fix": "Used the installed adapter's optional signTransaction API, then connection.sendRawTransaction with confirmed preflight; this also separates the requested UI states cleanly"
+        },
+        {
+          "error": "The health test suite exposed no flaky behavior; the production health log showed two 5-second TimeoutError attempts before an HTTP 200 response",
+          "fix": "Added bounded retry/backoff and a soft endpoint for NetworkPill, preserving strict 503 behavior for plain /api/health"
+        }
+      ],
+      "next_steps": [
+        "Developer tests invoice lookup, expired/cancelled/paid blocks, self-payment, low SOL/USDC, wallet rejection, successful payment and post-confirmation Explorer/receipt links",
+        "Wait for Prompt 7 gate confirmation before starting Prompt 8"
+      ],
+      "notes": "Prompt 6 is verified by the developer. Prompt 7 tests and production build pass; only a real payer-signed transaction remains unverified. No private keys were accessed. The legacy IDL and pinned package versions were not changed."
     }
   ]
 }

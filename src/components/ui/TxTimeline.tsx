@@ -7,13 +7,14 @@ type TxTimelineProps = {
   activeStep: number;
   /** Marks the active step as failed. */
   failed?: boolean;
+  steps?: readonly string[];
 };
 
-export function TxTimeline({ activeStep, failed = false }: TxTimelineProps) {
+export function TxTimeline({ activeStep, failed = false, steps = TX_STEPS }: TxTimelineProps) {
   return (
     <ol className="flex flex-col gap-3" aria-label="Payment progress">
-      {TX_STEPS.map((label, i) => {
-        const done = i < activeStep || (i === activeStep && i === TX_STEPS.length - 1 && !failed);
+      {steps.map((label, i) => {
+        const done = i < activeStep || (i === activeStep && i === steps.length - 1 && !failed);
         const active = i === activeStep && !done;
         return (
           <li key={label} className="flex items-center gap-3" aria-current={active ? "step" : undefined}>

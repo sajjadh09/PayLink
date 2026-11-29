@@ -52,6 +52,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 - [x] Free no-key FX source checked live: ExchangeRate-API Open Access (`open.er-api.com`); its page attributes rates and notes daily updates
 - [x] Prompt 5 wallet connection, balances and hydration gate confirmed by the developer; wallet-adapter still cannot detect Phantom's selected network
 - [x] Prompt 6 invoice creation verified by the developer on Devnet (`PL-66EC-QRTV`)
+- [x] Health route diagnosis: server-side health calls timed out twice, then returned HTTP 200; no upstream 429 was observed. Added short retries, server-only status logging, and an HTTP-200 soft response for the pill.
 - [ ] Prompt 7 payer-signed payment and edge cases verified with Phantom or Solflare on Devnet
 - [x] Developer OK for best-effort in-memory FX cache and rate limit (no Redis or external service; mention in README limitations)
 
