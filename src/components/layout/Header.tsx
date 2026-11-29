@@ -6,7 +6,6 @@ import { Logo } from "./Logo";
 const NAV = [
   { href: "/create", label: "Create" },
   { href: "/pay", label: "Pay" },
-  { href: "/dashboard", label: "Dashboard" },
 ];
 
 export function Header() {

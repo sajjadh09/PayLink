@@ -11,7 +11,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 | A Setup | Cutoff and eligibility check, wallets, devnet SOL and USDC, public repo | M0 (manual) | 0.5 h | Funded wallets, repo created | Done |
 | B Program | Write, build, test and deploy in Solana Playground; save program ID and IDL | 1 + M1 | 2.5 h | T1 to T15 pass, deployed | Done: T1 to T15 pass, deployed `57rPQ2...` |
 | C Foundation | Scaffold, design system, chain library, wallet | 2, 3, 4, 5 | 2.5 h | App builds, health OK, wallet connects | Done: Prompts 2-5 verified; Prompt 5 gate confirmed, including wallet balances and hydration fix |
-| D Core flow | FX, create invoice, checkout, pay, receipt | 6, 7, 8 | 4 h | AC-1 to AC-5 | In progress: Prompt 6 verified with a real devnet invoice; Prompt 7 implementation, tests and build pass; wallet-signed payment still needs manual verification |
+| D Core flow | FX, create invoice, checkout, pay, receipt | 6, 7, 8 | 4 h | AC-1 to AC-5 | In progress: Prompt 6 verified with a real devnet invoice; Prompt 7 verified by the developer with a second-wallet payment on public checkout; receipt is being implemented |
 | E Trust and dashboard | Dashboard, public profile, code lookup, help page | 9, 10 | 1.5 h | AC-6 to AC-9 | Not started |
 | F Polish and QA | P1 items, error states, mobile, full checklist | 11, 12 | 2 h | AC-1 to AC-10 | Not started |
 | G Ship | Vercel, README, demo video, submission | 13 + M2 | 2 h | Submitted early | Not started |
@@ -53,7 +53,7 @@ Scope: PRD P0 and P1 only. P2 only after every P0 and P1 gate passes.
 - [x] Prompt 5 wallet connection, balances and hydration gate confirmed by the developer; wallet-adapter still cannot detect Phantom's selected network
 - [x] Prompt 6 invoice creation verified by the developer on Devnet (`PL-66EC-QRTV`)
 - [x] Health route diagnosis: server-side health calls timed out twice, then returned HTTP 200; no upstream 429 was observed. Added short retries, server-only status logging, and an HTTP-200 soft response for the pill.
-- [ ] Prompt 7 payer-signed payment and edge cases verified with Phantom or Solflare on Devnet
+- [x] Prompt 7 verified by developer: a second wallet paid a real invoice on the public checkout; other edge cases remain for checklist testing
 - [x] Developer OK for best-effort in-memory FX cache and rate limit (no Redis or external service; mention in README limitations)
 
 ## Out of scope
