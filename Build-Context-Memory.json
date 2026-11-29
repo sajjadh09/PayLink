@@ -1015,6 +1015,170 @@
         "Wait for Prompt 5 gate confirmation before starting Prompt 6"
       ],
       "notes": "The browser storage test ran without a real wallet extension. No IDL, dependency pins, database code or key material was changed."
+    },
+    {
+      "session_id": "session_010",
+      "timestamp": "2026-11-28T16:18:00Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Phase D: Core flow (Prompt 6)",
+      "progress": {
+        "completed": [
+          "Marked Prompt 5 verified after the developer confirmed wallet connection, balances and the hydration fix",
+          "Checked ExchangeRate-API Open Access documentation and confirmed the no-key USD-base endpoint responds with every required currency",
+          "Implemented /api/fx with currency validation, a 60-second in-memory live/fallback cache, per-IP best-effort rate limiting and friendly responses",
+          "Implemented the /create form with exact integer FX conversion, UTF-8 byte limits, validity options and public-on-chain notices",
+          "Built the ordered ATA/profile/invoice transaction, account-rent and fee estimate, collision checks, confirmation/re-read and share panel",
+          "npm test: 17 tests passed; npm run typecheck and npm run build passed",
+          "Production smoke test: /api/fx returned a live NGN rate and /create returned HTTP 200; development browser reload showed no console errors on the disconnected-wallet path"
+        ],
+        "in_progress": [
+          "Developer manually tests invoice creation with a funded Phantom or Solflare wallet on Devnet"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Implemented Prompt 6 FX and invoice creation. Automated tests, strict typecheck, production build and live production-route smoke test passed; the actual wallet-signed on-chain create flow still needs the developer's checklist.",
+      "changes_made": [
+        "Added the no-key ExchangeRate-API Open Access integration, 60-second cache, best-effort per-IP rate limit and indicative fallback",
+        "Added exact reciprocal-rate local-minor-unit conversion and focused FX/cache/rate-limit tests",
+        "Added the hydration-gated /create form, UTF-8 byte validation, rent/fee checks and a single ordered transaction",
+        "Added post-confirmation on-chain invoice verification, duplicate-safe code reuse on retry, QR and sharing controls",
+        "Updated FX provider attribution and setup notes, corrected byte-based program error messages, and recorded Prompt 5 verification"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/app/api/fx/route.ts",
+          "purpose": "Validates supported FX currency requests, limits clients, caches provider/fallback rates for 60 seconds and hides upstream failures"
+        },
+        {
+          "file": "src/lib/fx/rates.ts",
+          "purpose": "Supported currencies, provider response validation and indicative rate table"
+        },
+        {
+          "file": "src/lib/fx/rates.test.ts",
+          "purpose": "FX currency validation, fallback, caching, rate-limit and upstream-error tests"
+        },
+        {
+          "file": "src/lib/chain/amounts.ts",
+          "purpose": "Converts local minor units to rounded-up USDC cents using exact rational arithmetic"
+        },
+        {
+          "file": "src/components/create/CreateInvoiceForm.tsx",
+          "purpose": "Hydration-gated invoice form, byte validation, SOL rent/fee estimate and duplicate-safe one-transaction create flow"
+        },
+        {
+          "file": "src/components/create/InvoiceSharePanel.tsx",
+          "purpose": "Displays verified invoice code, link, QR code, copy actions and messaging share links"
+        },
+        {
+          "file": "src/app/create/page.tsx",
+          "purpose": "Metadata and route entry for invoice creation"
+        },
+        {
+          "file": "src/lib/chain/chain.test.ts",
+          "purpose": "Tests exact minor-unit conversion and upward cent rounding"
+        },
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Marks Prompt 5 verified, records Prompt 6 progress and documents the FX provider"
+        },
+        {
+          "file": "README.md",
+          "purpose": "Documents the FX endpoint, attribution and cache/rate-limit limitations"
+        },
+        {
+          "file": ".env.example",
+          "purpose": "Sets the server-only no-key FX source URL"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Use ExchangeRate-API Open Access with a 60-second application cache",
+          "reason": "Official documentation confirms no API key, once-daily updates, caching permission and required attribution; the create page links to the provider"
+        },
+        {
+          "decision": "Represent provider rates as decimal strings and convert from local minor units with integer arithmetic",
+          "reason": "Avoid floating-point rounding when converting local prices to USDC cents"
+        },
+        {
+          "decision": "Reuse the attempted invoice code after an ambiguous send/confirmation error",
+          "reason": "A retry first reads that PDA and the on-chain init constraint prevents duplicate invoices even if an earlier transaction is still processing"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "A real wallet-signed create transaction, low-SOL rent gate and successful on-chain share-panel flow were not exercised in this environment",
+          "severity": "medium",
+          "status": "awaiting developer manual checklist"
+        },
+        {
+          "issue": "FX cache and rate limits are per-process and best-effort across serverless instances",
+          "severity": "low",
+          "status": "documented limitation"
+        },
+        {
+          "issue": "Wallet-adapter cannot detect Phantom's selected network",
+          "severity": "medium",
+          "status": "documented limitation; UI reminds the user to confirm Devnet"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "The first exact conversion test exposed a missing factor for converting local minor units to USDC cents",
+          "fix": "Corrected the rational denominator and verified exact-cent, upward-rounding and minimum-amount cases"
+        },
+        {
+          "error": "An existing Anchor instruction-builder test exceeded Vitest's default timeout when tests and typecheck ran concurrently",
+          "fix": "Reran the complete test suite serially; all 17 tests passed"
+        }
+      ],
+      "next_steps": [
+        "Developer tests Prompt 6 with Phantom or Solflare on Devnet, including profile-present and profile-missing paths, low SOL, collision/retry and post-confirmation sharing",
+        "Wait for Prompt 6 gate confirmation before starting Prompt 7"
+      ],
+      "notes": "No real Phantom extension was used for Prompt 6 transaction testing. No private keys, database files, database dependencies, or database environment variables were used. Anchor 0.29.0, web3.js 1.99.0 and the legacy IDL were unchanged."
+    },
+    {
+      "session_id": "session_011",
+      "timestamp": "2026-11-29T00:40:00Z",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Phase D: Core flow (Prompt 6 gate confirmed)",
+      "progress": {
+        "completed": [
+          "Developer confirmed a real wallet-signed devnet invoice was created: PL-66EC-QRTV",
+          "Marked Prompt 6 as verified in DEV_PLAN.md"
+        ],
+        "in_progress": [
+          "Addressing the health-polling response issue and implementing Prompt 7 checkout/payment"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Prompt 6 FX and invoice creation passed automated validation and was now confirmed by the developer with a real devnet invoice.",
+      "changes_made": [
+        "Recorded the Prompt 6 verification gate and invoice code in the development plan"
+      ],
+      "file_module_map": [
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Tracks Prompt 6 as verified and Prompt 7 as in progress"
+        },
+        {
+          "file": "Build-Context-Memory.json",
+          "purpose": "Append-only record of the developer-confirmed Prompt 6 gate"
+        }
+      ],
+      "decisions_log": [],
+      "known_issues": [
+        {
+          "issue": "Prompt 7 has not yet been verified with a payer-signed transaction on Devnet",
+          "severity": "medium",
+          "status": "manual verification pending"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Complete the health polling fix and Prompt 7 payment flow, validate it, and wait for the developer's gate confirmation"
+      ],
+      "notes": "The invoice code was supplied by the developer. No keys or private wallet material were requested or accessed."
     }
   ]
 }

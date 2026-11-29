@@ -4,8 +4,8 @@ import { AnchorError, ProgramError } from "@coral-xyz/anchor";
 const PROGRAM_MESSAGES: Record<number, string> = {
   6000: "The invoice amount must be greater than zero.",
   6001: "Choose an expiry time in the future.",
-  6002: "The description is too long. Use 80 characters or fewer.",
-  6003: "The display name is too long. Use 32 characters or fewer.",
+  6002: "The description is too long. Use 80 UTF-8 bytes or fewer.",
+  6003: "The display name is too long. Use 32 UTF-8 bytes or fewer.",
   6004: "That invoice code is not valid. Check it and try again.",
   6005: "This invoice does not use the configured devnet USDC mint.",
   6006: "This invoice is no longer pending.",

@@ -4,7 +4,7 @@ Source: PRD v2.0 sections 7, 8, 9 and 12. If this file and [PRD.md](./PRD.md) di
 
 ## Principles
 
-- **The chain is the source of truth.** No database and no server-side state. Every invoice, payment and profile number is read from Solana devnet.
+- **The chain is the source of truth.** No database or persistent application state. Every invoice, payment and profile number is read from Solana devnet; `/api/fx` keeps only an in-memory rate cache and best-effort limiter.
 - **No custody.** USDC moves directly from the client's token account to the freelancer's token account inside `pay_invoice`. There is no escrow.
 - **The amount is fixed at creation.** The USDC amount is final once the invoice exists, so FX movement cannot surprise either side.
 - **The invoice code is the PDA seed.** A code alone is enough to find an invoice. No lookup table is needed.
@@ -69,8 +69,8 @@ Safe code alphabet: `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. Display format: `PL-XXXX-
 | `/receipt/[code]` | Receipt with Explorer links |
 | `/u/[wallet]` | Public on-chain profile |
 | `/help/devnet` | How to get devnet SOL and USDC |
-| `/api/fx` | FX proxy, 60 s in-memory cache, labelled fallback table |
-| `/api/health` | RPC check and current slot |
+| `/api/fx` | ExchangeRate-API Open Access proxy, 60 s in-memory cache, per-IP best-effort rate limit, attributed indicative fallback |
+| `/api/health` | RPC check with short retries; strict requests return 503 on failure, while `?soft=1` returns HTTP 200 for the NetworkPill |
 
 ### 3. Client libraries
 
@@ -80,10 +80,10 @@ Safe code alphabet: `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. Display format: `PL-XXXX-
 
 ### Create an invoice (one transaction, signed by the freelancer)
 
-1. The app fetches the rate from `/api/fx` and computes USDC base units, rounded up to the cent, minimum 0.10 USDC.
+1. The app fetches local-currency units per USD from `/api/fx` and computes USDC base units using exact integer arithmetic, rounded up to the cent, minimum 0.10 USDC (USD is treated as 1 USDC).
 2. It generates an 8-character code client-side and checks that the invoice PDA is free (up to 3 retries).
 3. One transaction holds: an idempotent create of the freelancer's USDC associated token account, `initialize_profile` if the profile is missing, then `create_invoice`.
-4. After confirmation the share panel shows the link, code and QR code.
+4. After confirmation, the app re-reads the invoice from chain; only a verified invoice is shown in the share panel with its link, code and QR code.
 
 ### Pay an invoice
 
@@ -107,7 +107,7 @@ Safe code alphabet: `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. Display format: `PL-XXXX-
 | NEXT_PUBLIC_SOLANA_RPC_URL | Devnet RPC URL |
 | NEXT_PUBLIC_PAYLINK_PROGRAM_ID | Program ID from Playground after deploy |
 | NEXT_PUBLIC_USDC_MINT | Devnet USDC mint from Circle's docs |
-| FX_API_URL (optional) | Free no-key FX endpoint |
+| FX_API_URL (optional) | `https://open.er-api.com/v6/latest/USD` (ExchangeRate-API Open Access; no key, attribution required) |
 
 No variable is a secret. No private key is ever needed by the app.
 

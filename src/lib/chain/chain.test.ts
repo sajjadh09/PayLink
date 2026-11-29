@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnchorError, ProgramError } from "@coral-xyz/anchor";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import {
+  localAmountToMinorUnits,
+  localMinorUnitsToUsdcBaseUnits,
   localToUsdcBaseUnits,
   roundUpUsdcToCent,
   usdcBaseUnitsToDisplay,
@@ -51,6 +53,14 @@ describe("USDC amounts", () => {
     expect(localToUsdcBaseUnits("100", "0.012345").toString()).toBe("1240000");
     expect(usdcBaseUnitsToDisplay("1240000")).toBe("1.24");
     expect(usdcBaseUnitsToDisplay("100000")).toBe("0.10");
+  });
+
+  it("converts local minor units to USDC cents using exact reciprocal-rate math", () => {
+    expect(localAmountToMinorUnits("100.01").toString()).toBe("10001");
+    expect(localMinorUnitsToUsdcBaseUnits("10000", "1000").toString()).toBe("100000");
+    expect(localMinorUnitsToUsdcBaseUnits("10001", "1000").toString()).toBe("110000");
+    expect(localMinorUnitsToUsdcBaseUnits("1000", "1500").toString()).toBe("100000");
+    expect(() => localAmountToMinorUnits("12.345")).toThrow(/two decimal places/i);
   });
 });
 

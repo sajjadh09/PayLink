@@ -20,14 +20,14 @@ Freelancers in Nigeria, Kenya, Ghana, South Africa, Brazil and similar markets s
 
 ## Architecture
 
-There is no database and no server-side state. The chain is the source of truth. See [ARCHITECTURE.md](./ARCHITECTURE.md).
+There is no database or persistent application state; the chain is the source of truth. `/api/fx` uses only an in-memory cache and best-effort rate limit. See [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ```text
 Browser (Next.js app on Vercel)
   |-- wallet-adapter (Phantom, Solflare) --signs--> Solana devnet
   |-- reads via RPC: invoice PDA, profile PDA, getProgramAccounts, signatures
   |-- /api/fx      FX proxy (60 s in-memory cache, labelled fallback table)
-  '-- /api/health  RPC check and current slot
+  '-- /api/health  strict RPC check; NetworkPill uses the HTTP-200 soft check and current slot
 
 Solana devnet
   '-- Anchor program "paylink"
@@ -98,7 +98,7 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 | `NEXT_PUBLIC_SOLANA_RPC_URL` | `https://api.devnet.solana.com` |
 | `NEXT_PUBLIC_PAYLINK_PROGRAM_ID` | `57rPQ254hm8SqvDy9gZApc83KjwFLidPwZYDBrYXfEMB` |
 | `NEXT_PUBLIC_USDC_MINT` | Devnet USDC (see `.env.example`) |
-| `FX_API_URL` | Server-only FX endpoint (set in Prompt 6) |
+| `FX_API_URL` | `https://open.er-api.com/v6/latest/USD` (no key; cached for 60 seconds) |
 
 The IDL in `src/lib/idl/paylink.json` is the one exported from Solana Playground, unchanged. It is the legacy Anchor format, so the app uses `@coral-xyz/anchor` 0.29.0. The IDL has no address, so the program ID comes from `NEXT_PUBLIC_PAYLINK_PROGRAM_ID`, and PDA seeds are derived in code: profile `["profile", authority]`, invoice `["invoice", 8 code bytes]`.
 
@@ -121,6 +121,7 @@ The IDL in `src/lib/idl/paylink.json` is the one exported from Solana Playground
 - Devnet only. No mainnet, no real money.
 - The cash-out preview is simulated and labelled as such.
 - FX rate caching (60 s) and rate limiting on `/api/fx` are in-memory and best-effort only. Serverless instances do not share memory, so limits reset and caches differ between instances. When the FX source fails, a labelled fallback rate table is used.
+- `/api/fx` uses ExchangeRate-API's free Open Access endpoint. It updates daily and permits caching. Its terms require attribution, shown beside the quote as a visible "Exchange rates by ExchangeRate-API" link to the provider. Fallback rates remain labelled "Indicative, not live".
 - The profile is an on-chain payment record, not a trust score. Someone could still pay themselves from a second wallet.
 
 ## Licence

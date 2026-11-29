@@ -65,6 +65,50 @@ function centsToBaseUnits(cents: bigint): BN {
   return new BN(baseUnits.toString());
 }
 
+export function localAmountToMinorUnits(amount: number | string): BN {
+  const fraction = toFraction(amount);
+  const minorUnitNumerator = fraction.numerator * 100n;
+  if (minorUnitNumerator % fraction.denominator !== 0n) {
+    throw new Error("Use no more than two decimal places for the local amount.");
+  }
+
+  const minorUnits = minorUnitNumerator / fraction.denominator;
+  if (minorUnits <= 0n) {
+    throw new Error("Enter a local amount greater than zero.");
+  }
+  if (minorUnits > MAX_U64) {
+    throw new Error("Local amount is larger than the program supports.");
+  }
+  return new BN(minorUnits.toString());
+}
+
+export function localMinorUnitsToUsdcBaseUnits(
+  localMinorUnits: BN | bigint | string,
+  localUnitsPerUsd: number | string
+): BN {
+  const rawLocalMinorUnits =
+    typeof localMinorUnits === "string" ? localMinorUnits : localMinorUnits.toString();
+  if (!/^\d+$/.test(rawLocalMinorUnits)) {
+    throw new Error("Local amount must be a non-negative integer in minor units.");
+  }
+  const localMinorUnitsValue = BigInt(rawLocalMinorUnits);
+  if (localMinorUnitsValue > MAX_U64) {
+    throw new Error("Local amount is larger than the program supports.");
+  }
+
+  const rate = toFraction(localUnitsPerUsd);
+  if (rate.numerator <= 0n) {
+    throw new Error("The exchange rate must be greater than zero.");
+  }
+
+  return centsToBaseUnits(
+    roundedCents({
+      numerator: localMinorUnitsValue * rate.denominator,
+      denominator: rate.numerator * 100n,
+    })
+  );
+}
+
 export function roundUpUsdcToCent(amount: number | string): string {
   const cents = roundedCents(toFraction(amount));
   const whole = cents / 100n;
