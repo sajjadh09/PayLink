@@ -1412,6 +1412,108 @@
         "Add the real Vercel URL and recorded demo URL to the submission after publishing"
       ],
       "notes": "No browser, web-fetch, external search, private key, seed phrase or IDL was accessed. No dashboard/profile extras were built. Do not push commits; the user explicitly prohibited git push."
+    },
+    {
+      "session_id": "session_014",
+      "timestamp": "2026-11-29T06:02:45+01:00",
+      "ai_agent": "GitHub Copilot",
+      "current_phase": "Prompt 10: public profile and trust features",
+      "progress": {
+        "completed": [
+          "Read the original Prompt 9 and 10 requirements from the uploaded build-prompts document",
+          "Selected Prompt 10 as the smaller read-only addition; left Prompt 9 dashboard and cancellation out of scope",
+          "Implemented /u/[wallet] with on-chain profile data, stats, joined date, paid-only recent invoice list, Explorer verification and not-found/retry states",
+          "Linked the freelancer name from checkout to the profile and added the requested verification guidance panel",
+          "Added tests ensuring only the five most recent paid invoices are shown",
+          "npm test (22 tests), npm run typecheck and npm run build passed"
+        ],
+        "in_progress": [
+          "Prompt 10 manual Devnet/privacy verification"
+        ],
+        "blocked": [
+          "Production curl smoke test could not start because port 3001 was already occupied; left the existing listener untouched and did not retry"
+        ]
+      },
+      "last_session_summary": "Prompt 10 was chosen over the more complex dashboard as the quickest read-only feature and has been implemented with automated validation.",
+      "changes_made": [
+        "Added a public /u/[wallet] route backed by getProfile and listInvoicesByFreelancer",
+        "Added a helper that sorts by paidAt, filters to Paid, and caps public history at five invoices",
+        "Added checkout links to the freelancer profile and instructions for independent verification",
+        "Updated README route/limitations and DEV_PLAN Prompt 10 status"
+      ],
+      "file_module_map": [
+        {
+          "file": "src/app/u/[wallet]/page.tsx",
+          "purpose": "Next.js 16 dynamic entry point for public profile route"
+        },
+        {
+          "file": "src/components/profile/PublicProfile.tsx",
+          "purpose": "Public on-chain profile, totals, paid-only invoice history and friendly states"
+        },
+        {
+          "file": "src/lib/chain/publicProfile.ts",
+          "purpose": "Paid-only recent invoice filter and paidAt sort"
+        },
+        {
+          "file": "src/components/pay/InvoiceCheckout.tsx",
+          "purpose": "Freelancer profile link and checkout trust guidance"
+        },
+        {
+          "file": "src/lib/chain/chain.test.ts",
+          "purpose": "Tests paid-only visibility, recent sort and history limit"
+        },
+        {
+          "file": "README.md",
+          "purpose": "Documents the implemented public profile route and current scope"
+        },
+        {
+          "file": "DEV_PLAN.md",
+          "purpose": "Tracks Prompt 10 implementation and pending manual gate"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Implement Prompt 10 before Prompt 9",
+          "reason": "A public read-only route reuses existing chain fetchers and avoids adding dashboard wallet actions and cancellation transactions in a short session"
+        },
+        {
+          "decision": "Only surface Paid invoices in public profile history",
+          "reason": "Prompt 10 explicitly prohibits displaying unpaid invoice details"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "No browser or visual testing was performed; user restrictions prohibited browser tools",
+          "severity": "medium",
+          "status": "needs manual verification"
+        },
+        {
+          "issue": "Prompt 9 dashboard remains unimplemented by the user's requested scope",
+          "severity": "low",
+          "status": "skipped"
+        },
+        {
+          "issue": "Port 3001 was occupied during the requested production route smoke attempt",
+          "severity": "low",
+          "status": "not retried"
+        }
+      ],
+      "errors_encountered": [
+        {
+          "error": "The first typecheck found the profile history helper test fixture required unrelated full invoice fields",
+          "fix": "Narrowed the helper input to status and paidAt fields; tests and typecheck then passed"
+        },
+        {
+          "error": "Production server could not bind to port 3001 because EADDRINUSE",
+          "fix": "Did not retry or terminate the existing listener; recorded the skipped curl smoke test"
+        }
+      ],
+      "next_steps": [
+        "Manually verify profile totals and paid-only visibility against Devnet accounts",
+        "Check unknown-wallet states and checkout profile/trust links in a browser",
+        "Implement Prompt 9 dashboard only if requested"
+      ],
+      "notes": "No keys, IDL or package versions were changed. No browser, web-fetch, external search or git push was used."
     }
   ]
 }

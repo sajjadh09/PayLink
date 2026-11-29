@@ -18,6 +18,8 @@ import { INVOICE_CODE_ALPHABET } from "./constants";
 import { parseUsdcBaseUnits } from "./balances";
 import { invoicePda, profilePda } from "./pda";
 import { toFriendlyChainError } from "./errors";
+import { getRecentPaidInvoices } from "./publicProfile";
+import type { InvoiceStatus } from "./types";
 import { withRpcRetry } from "./rpc";
 
 afterEach(() => {
@@ -132,6 +134,39 @@ describe("invoice signature lookup", () => {
       pay: "newest-pay",
     });
     expect(connection.getTransaction).not.toHaveBeenCalledWith("failed-pay", expect.anything());
+  });
+});
+
+describe("public profile invoice privacy", () => {
+  it("shows only the five most recently paid invoices", () => {
+    type Row = {
+      code: string;
+      account: { status: InvoiceStatus; paidAt: { toString(): string } };
+    };
+    const row = (code: string, paidAt: number, status: InvoiceStatus): Row => ({
+      code,
+      account: { status, paidAt: { toString: () => String(paidAt) } },
+    });
+    const paidStatus: InvoiceStatus = { paid: {} };
+    const pendingStatus: InvoiceStatus = { pending: {} };
+    const invoices = [
+      row("old", 1, paidStatus),
+      row("pending", 99, pendingStatus),
+      row("newest", 10, paidStatus),
+      row("second", 9, paidStatus),
+      row("third", 8, paidStatus),
+      row("fourth", 7, paidStatus),
+      row("fifth", 6, paidStatus),
+      row("sixth", 5, paidStatus),
+    ];
+
+    expect(getRecentPaidInvoices(invoices).map(({ code }) => code)).toEqual([
+      "newest",
+      "second",
+      "third",
+      "fourth",
+      "fifth",
+    ]);
   });
 });
 

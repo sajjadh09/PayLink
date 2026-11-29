@@ -49,13 +49,14 @@ Solana Devnet: Anchor program "paylink"
 | `/pay` | Look up an invoice code |
 | `/pay/[code]` | Public invoice checkout and payment |
 | `/receipt/[code]` | Public on-chain receipt and transaction links |
+| `/u/[wallet]` | Public freelancer profile and paid-invoice record |
 | `/help/devnet` | Devnet SOL and USDC funding guidance |
 | `/api/fx?currency=NGN` | FX quote, with the supported currency set validated by the route |
 | `/api/health` | Strict Devnet RPC status check |
 | `/api/health?soft=1` | Browser-safe HTTP 200 health response, including when RPC is unavailable |
 | `/dev/components` | Development-only component showcase; intentionally returns 404 in production |
 
-The freelancer dashboard and public profile page are **not implemented**. Profile accounts are created and updated by the program, but the app does not yet provide a profile-view route.
+The freelancer dashboard is **not implemented**. Public profiles show the on-chain payment record and paid invoices only; they are not trust scores and never list unpaid invoices.
 
 ## Solana program
 
@@ -168,11 +169,11 @@ See [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) for a timed 2:30 walkthrough. Use a fun
 - Devnet only; no real money, mainnet support, custody or fiat off-ramp.
 - FX provider rates update daily. If the provider is unavailable, the UI labels fallback values **“Indicative, not live.”** Attribution links to ExchangeRate-API are displayed near the quote.
 - FX cache and rate limiting are per-process and best-effort; serverless instances do not share their in-memory state.
-- No dashboard, dashboard cancellation UI, public profile page, cash-out preview or persistent database is implemented.
+- No dashboard, dashboard cancellation UI, cash-out preview or persistent database is implemented.
 - Wallet-adapter cannot reliably report a wallet's selected network; the connected UI reminds users to confirm Devnet.
 - Vercel deployment URL and recorded demo video have not been added to this repository.
 
-Future work, if in scope, includes the dashboard and public profile, improving resilient FX caching, and a real off-ramp. Mainnet, custody, KYC, embedded wallets and a database remain out of scope.
+Future work, if in scope, includes the dashboard, improving resilient FX caching, and a real off-ramp. Mainnet, custody, KYC, embedded wallets and a database remain out of scope.
 
 ## Licence
 

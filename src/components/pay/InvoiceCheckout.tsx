@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { LAMPORTS_PER_SOL, Transaction, type Commitment } from "@solana/web3.js";
@@ -498,7 +499,14 @@ export function InvoiceCheckout({ code: rawCode }: { code: string }) {
         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <dt className="text-xs uppercase tracking-wide text-muted">Freelancer</dt>
-            <dd className="text-lg font-semibold">{checkout.profile?.name ?? "Unknown freelancer"}</dd>
+            <dd className="text-lg font-semibold">
+              <Link
+                href={`/u/${invoice.freelancer.toBase58()}`}
+                className="text-purple-soft hover:text-ink"
+              >
+                {checkout.profile?.name ?? "Unknown freelancer"}
+              </Link>
+            </dd>
             <dd><AddressChip address={invoice.freelancer.toBase58()} label="Wallet" /></dd>
           </div>
           <div className="space-y-2">
@@ -535,6 +543,19 @@ export function InvoiceCheckout({ code: rawCode }: { code: string }) {
           <p className="font-mono text-xl font-semibold">{usdcBaseUnitsToDisplay(invoice.amount)} USDC</p>
           <AddressChip address={invoice.freelancer.toBase58()} label="Recipient" />
         </div>
+      </Card>
+
+      <Card className="mt-4">
+        <h2 className="text-lg font-semibold">How to verify this payment</h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted">
+          <li>
+            Check the freelancer&apos;s <Link href={`/u/${invoice.freelancer.toBase58()}`} className="text-purple-soft hover:text-ink">on-chain profile</Link> and profile account on Explorer.
+          </li>
+          <li>
+            Enter <span className="font-mono text-ink">{code}</span> on the <Link href="/pay" className="text-purple-soft hover:text-ink">invoice lookup</Link> and compare the recipient and amount.
+          </li>
+          <li>Scan the freelancer&apos;s QR code from another device and confirm it opens this same invoice.</li>
+        </ol>
       </Card>
 
       <Card className="mt-4">
